@@ -7,6 +7,7 @@ dist
 *.tsbuildinfo
 playwright-report
 test-results
+storybook-static
 *.log
 .env
 .env.local
