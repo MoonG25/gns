@@ -5,8 +5,11 @@ import type { AuthProvider } from '@gns/types';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+import { normalizeRedirectTarget } from '../../../../lib/auth/session';
+
 type CallbackFlowProps = {
   provider: string;
+  redirectTo?: string;
   scenario: 'existing' | 'failed' | 'new' | 'suspended';
 };
 
@@ -14,22 +17,31 @@ const REDIRECT_DELAY_MS = 2200;
 
 function getNextHref(
   provider: string,
+  redirectTo: string | undefined,
   scenario: CallbackFlowProps['scenario'],
 ): string {
+  const safeRedirectTarget = normalizeRedirectTarget(redirectTo);
+
   switch (scenario) {
     case 'existing':
-      return '/lobby';
+      return safeRedirectTarget ?? '/lobby';
     case 'suspended':
       return '/account/suspended';
     case 'failed':
       return '/auth/signin-failed';
     case 'new':
     default:
-      return `/auth/consent?provider=${provider}`;
+      return safeRedirectTarget
+        ? `/auth/consent?provider=${provider}&redirectTo=${encodeURIComponent(safeRedirectTarget)}`
+        : `/auth/consent?provider=${provider}`;
   }
 }
 
-export function CallbackFlow({ provider, scenario }: CallbackFlowProps) {
+export function CallbackFlow({
+  provider,
+  redirectTo,
+  scenario,
+}: CallbackFlowProps) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -44,7 +56,7 @@ export function CallbackFlow({ provider, scenario }: CallbackFlowProps) {
             });
           }
 
-          router.replace(getNextHref(provider, scenario));
+          router.replace(getNextHref(provider, redirectTo, scenario));
         } catch (error) {
           setErrorMessage(
             error instanceof Error
@@ -60,7 +72,7 @@ export function CallbackFlow({ provider, scenario }: CallbackFlowProps) {
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [provider, router, scenario]);
+  }, [provider, redirectTo, router, scenario]);
 
   return (
     <main className="min-h-screen px-page py-8 text-ink">
@@ -86,7 +98,7 @@ export function CallbackFlow({ provider, scenario }: CallbackFlowProps) {
           <div>
             <p className="text-sm text-ink">Scenario: {scenario}</p>
             <p className="text-xs uppercase tracking-[0.14em] text-ink-3">
-              redirecting to {getNextHref(provider, scenario)}
+              redirecting to {getNextHref(provider, redirectTo, scenario)}
             </p>
           </div>
         </div>

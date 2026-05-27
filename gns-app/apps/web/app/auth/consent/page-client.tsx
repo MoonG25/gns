@@ -5,17 +5,21 @@ import { useState } from 'react';
 
 import { Banner, Button, Toggle } from '@gns/ui';
 
+import { normalizeRedirectTarget } from '../../../lib/auth/session';
+
 type ConsentPageProps = {
   provider: string;
+  redirectTo?: string;
 };
 
-export function ConsentPage({ provider }: ConsentPageProps) {
+export function ConsentPage({ provider, redirectTo }: ConsentPageProps) {
   const router = useRouter();
   const [requiredAge, setRequiredAge] = useState(false);
   const [requiredTerms, setRequiredTerms] = useState(false);
   const [requiredPrivacy, setRequiredPrivacy] = useState(false);
   const [optionalMarketing, setOptionalMarketing] = useState(false);
   const canContinue = requiredAge && requiredTerms && requiredPrivacy;
+  const safeRedirectTarget = normalizeRedirectTarget(redirectTo);
 
   return (
     <main className="min-h-screen px-page py-8 text-ink">
@@ -76,12 +80,27 @@ export function ConsentPage({ provider }: ConsentPageProps) {
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Button onClick={() => router.push('/')} variant="ghost">
+          <Button
+            onClick={() =>
+              router.push(
+                safeRedirectTarget
+                  ? `/?redirectTo=${encodeURIComponent(safeRedirectTarget)}`
+                  : '/',
+              )
+            }
+            variant="ghost"
+          >
             Back to landing
           </Button>
           <Button
             disabled={!canContinue}
-            onClick={() => router.push(`/onboarding?provider=${provider}`)}
+            onClick={() =>
+              router.push(
+                safeRedirectTarget
+                  ? `/onboarding?provider=${provider}&redirectTo=${encodeURIComponent(safeRedirectTarget)}`
+                  : `/onboarding?provider=${provider}`,
+              )
+            }
             variant="primary"
           >
             Continue to onboarding

@@ -11,6 +11,7 @@ test('unauthenticated protected routes redirect to landing', async ({
       name: 'Find your next squad in one calm flow',
     }),
   ).toBeVisible();
+  await expect(page.getByText('Sign in to continue to /lobby')).toBeVisible();
 });
 
 test('marketing landing loads with auth demo entry points', async ({
@@ -40,7 +41,7 @@ test('existing user demo reaches the lobby shell', async ({ page }) => {
 
   await expect(
     page.getByRole('heading', {
-      name: 'Lobby placeholder inside the new app shell',
+      name: 'Welcome back, QueueKeeper',
     }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'GNS' })).toBeVisible();
@@ -66,9 +67,40 @@ test('authenticated sessions are redirected away from onboarding routes', async 
   await page.waitForURL('**/lobby', { timeout: 5000 });
   await expect(
     page.getByRole('heading', {
-      name: 'Lobby placeholder inside the new app shell',
+      name: 'Welcome back, NovaHost',
     }),
   ).toBeVisible();
+});
+
+test('redirect target survives the new user flow', async ({ page }) => {
+  await page.goto('/profile');
+  await page.waitForURL('**/?redirectTo=%2Fprofile');
+
+  await page.getByRole('link', { name: 'Discord signup demo' }).click();
+  await page.waitForURL(
+    '**/auth/consent?provider=discord&redirectTo=%2Fprofile',
+    {
+      timeout: 5000,
+    },
+  );
+
+  await page.getByRole('switch', { name: /old enough to use gns/i }).click();
+  await page.getByRole('switch', { name: /terms of service/i }).click();
+  await page.getByRole('switch', { name: /privacy policy/i }).click();
+  await page.getByRole('button', { name: 'Continue to onboarding' }).click();
+
+  await page.waitForURL(
+    '**/onboarding?provider=discord&redirectTo=%2Fprofile',
+    {
+      timeout: 5000,
+    },
+  );
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await page.getByRole('button', { name: 'Enter lobby' }).click();
+
+  await page.waitForURL('**/profile', { timeout: 5000 });
+  await expect(page.getByRole('heading', { name: 'NovaHost' })).toBeVisible();
 });
 
 test('new user demo completes consent and onboarding before entering lobby', async ({
@@ -93,7 +125,7 @@ test('new user demo completes consent and onboarding before entering lobby', asy
   await page.waitForURL('**/lobby', { timeout: 5000 });
   await expect(
     page.getByRole('heading', {
-      name: 'Lobby placeholder inside the new app shell',
+      name: 'Welcome back, NovaHost',
     }),
   ).toBeVisible();
 });

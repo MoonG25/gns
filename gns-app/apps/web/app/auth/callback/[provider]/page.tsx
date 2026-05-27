@@ -5,6 +5,7 @@ type CallbackPageProps = {
     provider: string;
   }>;
   searchParams: Promise<{
+    redirectTo?: string;
     scenario?: 'existing' | 'failed' | 'new' | 'suspended';
   }>;
 };
@@ -14,7 +15,13 @@ export default async function CallbackPage({
   searchParams,
 }: CallbackPageProps) {
   const { provider } = await params;
-  const { scenario = 'new' } = await searchParams;
+  const { redirectTo, scenario = 'new' } = await searchParams;
 
-  return <CallbackFlow provider={provider} scenario={scenario} />;
+  return (
+    <CallbackFlow
+      provider={provider}
+      redirectTo={redirectTo}
+      scenario={scenario}
+    />
+  );
 }

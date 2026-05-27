@@ -7,14 +7,17 @@ import { useState, useTransition } from 'react';
 
 import { Button, Chip, Input, Toggle } from '@gns/ui';
 
+import { normalizeRedirectTarget } from '../../lib/auth/session';
+
 type OnboardingPageProps = {
   provider: string;
+  redirectTo?: string;
 };
 
 const STEPS = ['Nickname', 'Games', 'Notifications'] as const;
 const GAME_OPTIONS = ['Valorant', 'LoL', 'Apex', 'Overwatch', 'TFT'];
 
-export function OnboardingPage({ provider }: OnboardingPageProps) {
+export function OnboardingPage({ provider, redirectTo }: OnboardingPageProps) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [nickname, setNickname] = useState('NovaHost');
@@ -22,6 +25,7 @@ export function OnboardingPage({ provider }: OnboardingPageProps) {
   const [notificationsOn, setNotificationsOn] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isFinishing, startFinishingTransition] = useTransition();
+  const safeRedirectTarget = normalizeRedirectTarget(redirectTo);
 
   const canContinue =
     (step === 0 && nickname.trim().length >= 3) ||
@@ -39,7 +43,7 @@ export function OnboardingPage({ provider }: OnboardingPageProps) {
       });
 
       startFinishingTransition(() => {
-        router.push('/lobby');
+        router.push(safeRedirectTarget ?? '/lobby');
         router.refresh();
       });
     } catch (error) {

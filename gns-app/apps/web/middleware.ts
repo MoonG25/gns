@@ -5,6 +5,7 @@ import {
   hasActiveSession,
   isAuthFlowRoute,
   isProtectedRoute,
+  normalizeRedirectTarget,
 } from './lib/auth/session';
 
 export function middleware(request: NextRequest) {
@@ -21,7 +22,11 @@ export function middleware(request: NextRequest) {
   }
 
   if (hasSession && isAuthFlowRoute(nextUrl.pathname)) {
-    return NextResponse.redirect(new URL('/lobby', request.url));
+    const redirectTarget =
+      normalizeRedirectTarget(nextUrl.searchParams.get('redirectTo')) ??
+      '/lobby';
+
+    return NextResponse.redirect(new URL(redirectTarget, request.url));
   }
 
   return NextResponse.next();

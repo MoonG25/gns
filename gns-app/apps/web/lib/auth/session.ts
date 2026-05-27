@@ -112,3 +112,20 @@ export function isProtectedRoute(pathname: string): boolean {
 export function isAuthFlowRoute(pathname: string): boolean {
   return AUTH_FLOW_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
+
+export function normalizeRedirectTarget(
+  redirectTo: string | null | undefined,
+): string | null {
+  if (!redirectTo || !redirectTo.startsWith('/')) {
+    return null;
+  }
+
+  try {
+    const redirectUrl = new URL(redirectTo, 'http://gns.local');
+    const targetPath = `${redirectUrl.pathname}${redirectUrl.search}`;
+
+    return isProtectedRoute(redirectUrl.pathname) ? targetPath : null;
+  } catch {
+    return null;
+  }
+}

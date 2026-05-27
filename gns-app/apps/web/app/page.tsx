@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { normalizeRedirectTarget } from '../lib/auth/session';
 import { ThemeToggle } from './theme-toggle';
 
 const AUTH_SCENARIOS = [
@@ -22,7 +23,16 @@ const AUTH_SCENARIOS = [
   },
 ];
 
-export default function HomePage() {
+type HomePageProps = {
+  searchParams: Promise<{
+    redirectTo?: string;
+  }>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const { redirectTo } = await searchParams;
+  const safeRedirectTarget = normalizeRedirectTarget(redirectTo);
+
   return (
     <main className="min-h-screen px-page py-8 text-ink">
       <section className="mx-auto flex max-w-container-desktop flex-col gap-6">
@@ -44,6 +54,11 @@ export default function HomePage() {
                   is wiring the real API and guards, but the route flow and
                   responsive shell are already in place.
                 </p>
+                {safeRedirectTarget ? (
+                  <p className="max-w-2xl rounded-card border border-accent/30 bg-paper-hi px-4 py-3 font-mono text-xs uppercase tracking-[0.14em] text-accent">
+                    Sign in to continue to {safeRedirectTarget}
+                  </p>
+                ) : null}
               </div>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -75,7 +90,11 @@ export default function HomePage() {
                 <Link
                   aria-label={scenario.label}
                   className="mt-5 inline-flex min-h-touch-md items-center justify-center rounded-card border border-accent bg-accent px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-accent-on transition hover:brightness-95"
-                  href={scenario.href}
+                  href={
+                    safeRedirectTarget
+                      ? `${scenario.href}&redirectTo=${encodeURIComponent(safeRedirectTarget)}`
+                      : scenario.href
+                  }
                 >
                   Start flow
                 </Link>
