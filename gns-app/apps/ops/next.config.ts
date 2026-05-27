@@ -1,7 +1,14 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@gns/tokens', '@gns/ui', '@gns/types', '@gns/api-client', '@gns/msw'],
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
+  transpilePackages: [
+    '@gns/tokens',
+    '@gns/ui',
+    '@gns/types',
+    '@gns/api-client',
+    '@gns/msw',
+  ],
 };
 
 export default nextConfig;

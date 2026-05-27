@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const shouldLaunchWebServer =
+  process.env.CI === 'true' || process.env.PLAYWRIGHT_USE_WEBSERVER === 'true';
+
 export default defineConfig({
   testDir: './apps/web/tests/e2e',
   fullyParallel: true,
@@ -33,10 +36,12 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: 'pnpm dev',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    url: 'http://127.0.0.1:3000',
-  },
+  webServer: shouldLaunchWebServer
+    ? {
+        command: 'pnpm dev',
+        reuseExistingServer: process.env.CI !== 'true',
+        timeout: 120_000,
+        url: 'http://127.0.0.1:3000',
+      }
+    : undefined,
 });
