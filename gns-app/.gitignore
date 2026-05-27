@@ -4,10 +4,10 @@ node_modules
 .next
 coverage
 dist
+*.tsbuildinfo
 playwright-report
 test-results
 *.log
 .env
 .env.local
 .env.*.local
-

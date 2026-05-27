@@ -12,8 +12,8 @@
     "./tokens.css"
   ],
   "scripts": {
-    "build": "tsx build.ts",
+    "build": "node build.mjs",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "node --check build.mjs"
   }
 }

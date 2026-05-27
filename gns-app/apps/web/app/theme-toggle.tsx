@@ -2,20 +2,31 @@
 
 import { useEffect, useState } from 'react';
 
-import { THEME_STORAGE_KEY, getNextTheme, isThemeMode, type ThemeMode } from '@gns/ui';
+import {
+  THEME_STORAGE_KEY,
+  getNextTheme,
+  isThemeMode,
+  type ThemeMode,
+} from '@gns/ui';
 
 function applyTheme(theme: ThemeMode): void {
   document.documentElement.setAttribute('data-theme', theme);
   window.localStorage.setItem(THEME_STORAGE_KEY, theme);
 }
 
-export function ThemeToggle(): JSX.Element {
+export function ThemeToggle() {
   const [theme, setTheme] = useState<ThemeMode>('light');
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const nextTheme = isThemeMode(savedTheme) ? savedTheme : systemPrefersDark ? 'dark' : 'light';
+    const systemPrefersDark = window.matchMedia(
+      '(prefers-color-scheme: dark)',
+    ).matches;
+    const nextTheme = isThemeMode(savedTheme)
+      ? savedTheme
+      : systemPrefersDark
+        ? 'dark'
+        : 'light';
 
     setTheme(nextTheme);
     applyTheme(nextTheme);

@@ -1,1 +1,1 @@
-pnpm lint-staged
+cd gns-app && pnpm lint-staged
