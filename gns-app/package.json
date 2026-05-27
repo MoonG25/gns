@@ -16,7 +16,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:server": "PLAYWRIGHT_USE_WEBSERVER=true playwright test",
+    "test:e2e:server": "pnpm build && PLAYWRIGHT_USE_WEBSERVER=true PLAYWRIGHT_WEB_SERVER_MODE=production playwright test",
     "tokens:build": "pnpm --filter @gns/tokens build",
     "format": "prettier --check .",
     "prepare": "cd .. && husky gns-app/.husky"

@@ -16,6 +16,7 @@ export { Drawer } from './Drawer';
 export type { DrawerProps, DrawerSide } from './Drawer';
 export { Input } from './Input';
 export type { InputProps, InputStatus } from './Input';
+export { useIsMobileViewport } from './lib/overlay';
 export { Modal } from './Modal';
 export type { ModalProps, ModalVariant } from './Modal';
 export { SegmentedControl } from './SegmentedControl';

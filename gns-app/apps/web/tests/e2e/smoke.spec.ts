@@ -1,14 +1,62 @@
 import { expect, test } from '@playwright/test';
 
-test('foundation placeholder loads', async ({ page }) => {
+test('marketing landing loads with auth demo entry points', async ({
+  page,
+}) => {
   await page.goto('/');
 
   await expect(
-    page.getByRole('heading', { name: 'GNS web placeholder' }),
+    page.getByRole('heading', {
+      name: 'Find your next squad in one calm flow',
+    }),
   ).toBeVisible();
-  await expect(page.getByText('Responsive 3-tier')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Discord signup demo' }),
+  ).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Open UI showcase' }),
+  ).toBeVisible();
+});
+
+test('existing user demo reaches the lobby shell', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Google returning demo' }).click();
+
+  await expect(page.getByText('Scenario: existing')).toBeVisible();
+  await page.waitForURL('**/lobby', { timeout: 5000 });
+
+  await expect(
+    page.getByRole('heading', {
+      name: 'Lobby placeholder inside the new app shell',
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'GNS' })).toBeVisible();
+});
+
+test('new user demo completes consent and onboarding before entering lobby', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Discord signup demo' }).click();
+
+  await expect(page.getByText('Scenario: new')).toBeVisible();
+  await page.waitForURL('**/auth/consent?provider=discord', { timeout: 5000 });
+
+  await page.getByRole('switch', { name: /old enough to use gns/i }).click();
+  await page.getByRole('switch', { name: /terms of service/i }).click();
+  await page.getByRole('switch', { name: /privacy policy/i }).click();
+  await page.getByRole('button', { name: 'Continue to onboarding' }).click();
+
+  await page.waitForURL('**/onboarding?provider=discord', { timeout: 5000 });
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await page.getByRole('button', { name: 'Next step' }).click();
+  await page.getByRole('button', { name: 'Enter lobby' }).click();
+
+  await page.waitForURL('**/lobby', { timeout: 5000 });
+  await expect(
+    page.getByRole('heading', {
+      name: 'Lobby placeholder inside the new app shell',
+    }),
   ).toBeVisible();
 });
 
