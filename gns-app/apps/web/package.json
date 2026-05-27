@@ -9,7 +9,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@gns/api-client": "workspace:*",
+    "@gns/msw": "workspace:*",
     "@gns/tokens": "workspace:*",
+    "@gns/types": "workspace:*",
     "next": "^15.3.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

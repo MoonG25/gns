@@ -2,14 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, useTransition, type ReactNode } from 'react';
 
+import { deleteSession } from '@gns/api-client';
+import type { AppSession } from '@gns/types';
 import { Avatar, Button, Drawer, Input, useIsMobileViewport } from '@gns/ui';
 
 import { ThemeToggle } from '../../theme-toggle';
 
 type AppShellProps = {
   children: ReactNode;
+  session: AppSession;
 };
 
 const NAV_ITEMS = [
@@ -23,6 +26,10 @@ const NOTIFICATIONS = [
   '랭크 스쿼드 모집이 시작되었습니다.',
   '신고 처리 상태가 업데이트되었습니다.',
 ];
+
+function getAvatarPresence(presence: AppSession['user']['presence']) {
+  return presence === 'on' ? 'on' : 'off';
+}
 
 function getPageTitle(pathname: string): string {
   if (pathname.startsWith('/lobby')) {
@@ -40,13 +47,14 @@ function getPageTitle(pathname: string): string {
   return 'App';
 }
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, session }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const isMobile = useIsMobileViewport();
   const [navOpen, setNavOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [isLoggingOut, startLogoutTransition] = useTransition();
   const pageTitle = getPageTitle(pathname);
   const activeNavHref = useMemo(() => {
     return (
@@ -56,9 +64,12 @@ export function AppShell({ children }: AppShellProps) {
     );
   }, [pathname]);
 
-  function handleLogout(): void {
-    document.cookie = 'gns_session=; Max-Age=0; Path=/; SameSite=Lax';
-    router.push('/');
+  async function handleLogout(): Promise<void> {
+    await deleteSession();
+    startLogoutTransition(() => {
+      router.push('/');
+      router.refresh();
+    });
   }
 
   return (
@@ -138,16 +149,18 @@ export function AppShell({ children }: AppShellProps) {
                 type="button"
               >
                 <Avatar
-                  nickname="NovaHost"
-                  presence="on"
-                  role="host"
-                  userId="host-1"
+                  nickname={session.user.nickname}
+                  presence={getAvatarPresence(session.user.presence)}
+                  role={session.user.role}
+                  userId={session.user.id}
                 />
                 <span className="space-y-0.5">
                   <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-3">
                     Signed in
                   </span>
-                  <span className="block text-sm text-ink">NovaHost</span>
+                  <span className="block text-sm text-ink">
+                    {session.user.nickname}
+                  </span>
                 </span>
               </button>
 
@@ -158,7 +171,8 @@ export function AppShell({ children }: AppShellProps) {
                       Notifications
                     </p>
                     <p className="text-sm text-ink-2">
-                      Desktop will become a true popover in the API batch.
+                      {session.notificationCount} live updates are waiting in
+                      the mock session.
                     </p>
                   </div>
                   <div className="mt-4 space-y-3">
@@ -178,16 +192,18 @@ export function AppShell({ children }: AppShellProps) {
                 <div className="absolute right-0 top-[calc(100%+0.75rem)] z-50 w-[18rem] rounded-card border border-line bg-paper p-4 shadow-panel">
                   <div className="flex items-center gap-3">
                     <Avatar
-                      nickname="NovaHost"
-                      presence="on"
-                      role="host"
-                      userId="host-1"
+                      nickname={session.user.nickname}
+                      presence={getAvatarPresence(session.user.presence)}
+                      role={session.user.role}
+                      userId={session.user.id}
                     />
                     <div>
                       <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-3">
                         Profile
                       </p>
-                      <p className="text-sm text-ink">NovaHost</p>
+                      <p className="text-sm text-ink">
+                        {session.user.nickname}
+                      </p>
                     </div>
                   </div>
                   <div className="mt-4 flex flex-col gap-2">
@@ -199,10 +215,13 @@ export function AppShell({ children }: AppShellProps) {
                     </Link>
                     <button
                       className="rounded-card border border-line-2 bg-paper-hi px-4 py-3 text-left text-sm text-ink transition hover:border-line hover:bg-paper"
-                      onClick={handleLogout}
+                      disabled={isLoggingOut}
+                      onClick={() => {
+                        void handleLogout();
+                      }}
                       type="button"
                     >
-                      Sign out demo
+                      {isLoggingOut ? 'Signing out…' : 'Sign out demo'}
                     </button>
                   </div>
                 </div>
@@ -241,16 +260,16 @@ export function AppShell({ children }: AppShellProps) {
         <div className="space-y-5">
           <div className="flex items-center gap-3 rounded-card border border-line-2 bg-paper-hi p-3">
             <Avatar
-              nickname="NovaHost"
-              presence="on"
-              role="host"
-              userId="host-1"
+              nickname={session.user.nickname}
+              presence={getAvatarPresence(session.user.presence)}
+              role={session.user.role}
+              userId={session.user.id}
             />
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-3">
                 Profile
               </p>
-              <p className="text-sm text-ink">NovaHost</p>
+              <p className="text-sm text-ink">{session.user.nickname}</p>
             </div>
           </div>
 
@@ -276,8 +295,14 @@ export function AppShell({ children }: AppShellProps) {
             })}
           </nav>
 
-          <Button onClick={handleLogout} variant="ghost">
-            Sign out demo
+          <Button
+            disabled={isLoggingOut}
+            onClick={() => {
+              void handleLogout();
+            }}
+            variant="ghost"
+          >
+            {isLoggingOut ? 'Signing out…' : 'Sign out demo'}
           </Button>
         </div>
       </Drawer>

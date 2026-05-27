@@ -1,5 +1,18 @@
 import { expect, test } from '@playwright/test';
 
+test('unauthenticated protected routes redirect to landing', async ({
+  page,
+}) => {
+  await page.goto('/lobby');
+
+  await page.waitForURL('**/?redirectTo=%2Flobby');
+  await expect(
+    page.getByRole('heading', {
+      name: 'Find your next squad in one calm flow',
+    }),
+  ).toBeVisible();
+});
+
 test('marketing landing loads with auth demo entry points', async ({
   page,
 }) => {
@@ -31,6 +44,31 @@ test('existing user demo reaches the lobby shell', async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'GNS' })).toBeVisible();
+});
+
+test('authenticated sessions are redirected away from onboarding routes', async ({
+  page,
+}) => {
+  await page.context().addCookies([
+    {
+      name: 'gns_session',
+      url: 'http://127.0.0.1:3000',
+      value: 'active',
+    },
+    {
+      name: 'gns_session',
+      url: 'http://localhost:3000',
+      value: 'active',
+    },
+  ]);
+
+  await page.goto('/onboarding?provider=discord');
+  await page.waitForURL('**/lobby', { timeout: 5000 });
+  await expect(
+    page.getByRole('heading', {
+      name: 'Lobby placeholder inside the new app shell',
+    }),
+  ).toBeVisible();
 });
 
 test('new user demo completes consent and onboarding before entering lobby', async ({

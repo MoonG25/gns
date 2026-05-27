@@ -1,9 +1,18 @@
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { getSessionFromCookieStore } from '../../lib/auth/session';
 import { AppShell } from './shell/app-shell';
 
-export default function AuthenticatedLayout({
+export default async function AuthenticatedLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
-  return <AppShell>{children}</AppShell>;
+  const session = getSessionFromCookieStore(await cookies());
+
+  if (!session) {
+    redirect('/');
+  }
+
+  return <AppShell session={session}>{children}</AppShell>;
 }

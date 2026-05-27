@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": ".",
+    "rootDir": "..",
     "outDir": "./dist",
     "declaration": true,
     "emitDeclarationOnly": true
@@ -9,6 +9,8 @@
   "include": [
     "index.ts",
     "handlers/**/*.ts",
+    "mock-auth.ts",
+    "../types/src/**/*.ts",
     "ws.ts"
   ]
 }

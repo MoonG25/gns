@@ -1,7 +1,9 @@
 'use client';
 
+import { createDemoSession } from '@gns/api-client';
+import type { AuthProvider } from '@gns/types';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 
 import { Button, Chip, Input, Toggle } from '@gns/ui';
 
@@ -18,15 +20,33 @@ export function OnboardingPage({ provider }: OnboardingPageProps) {
   const [nickname, setNickname] = useState('NovaHost');
   const [favoriteGames, setFavoriteGames] = useState<string[]>(['Valorant']);
   const [notificationsOn, setNotificationsOn] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isFinishing, startFinishingTransition] = useTransition();
 
   const canContinue =
     (step === 0 && nickname.trim().length >= 3) ||
     (step === 1 && favoriteGames.length > 0) ||
     step === 2;
 
-  function finishOnboarding(): void {
-    document.cookie = 'gns_session=active; Path=/; Max-Age=86400; SameSite=Lax';
-    router.push('/lobby');
+  async function finishOnboarding(): Promise<void> {
+    try {
+      await createDemoSession({
+        favoriteGames,
+        nickname,
+        notificationsEnabled: notificationsOn,
+        provider: provider as AuthProvider,
+        scenario: 'new',
+      });
+
+      startFinishingTransition(() => {
+        router.push('/lobby');
+        router.refresh();
+      });
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Unable to finish onboarding.',
+      );
+    }
   }
 
   return (
@@ -120,6 +140,12 @@ export function OnboardingPage({ provider }: OnboardingPageProps) {
           </div>
         ) : null}
 
+        {errorMessage ? (
+          <p className="rounded-card border border-danger bg-paper p-4 text-sm text-danger">
+            {errorMessage}
+          </p>
+        ) : null}
+
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
           <Button
             disabled={step === 0}
@@ -131,8 +157,14 @@ export function OnboardingPage({ provider }: OnboardingPageProps) {
             Back
           </Button>
           {step === STEPS.length - 1 ? (
-            <Button onClick={finishOnboarding} variant="primary">
-              Enter lobby
+            <Button
+              disabled={isFinishing}
+              onClick={() => {
+                void finishOnboarding();
+              }}
+              variant="primary"
+            >
+              {isFinishing ? 'Entering lobby…' : 'Enter lobby'}
             </Button>
           ) : (
             <Button

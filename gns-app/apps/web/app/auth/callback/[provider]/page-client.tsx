@@ -1,7 +1,9 @@
 'use client';
 
+import { createDemoSession } from '@gns/api-client';
+import type { AuthProvider } from '@gns/types';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 type CallbackFlowProps = {
   provider: string;
@@ -29,15 +31,30 @@ function getNextHref(
 
 export function CallbackFlow({ provider, scenario }: CallbackFlowProps) {
   const router = useRouter();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
-      if (scenario === 'existing') {
-        document.cookie =
-          'gns_session=active; Path=/; Max-Age=86400; SameSite=Lax';
-      }
+      const finishFlow = async () => {
+        try {
+          if (scenario === 'existing') {
+            await createDemoSession({
+              provider: provider as AuthProvider,
+              scenario: 'existing',
+            });
+          }
 
-      router.replace(getNextHref(provider, scenario));
+          router.replace(getNextHref(provider, scenario));
+        } catch (error) {
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : 'Unable to finish demo sign-in.',
+          );
+        }
+      };
+
+      void finishFlow();
     }, REDIRECT_DELAY_MS);
 
     return () => {
@@ -73,6 +90,11 @@ export function CallbackFlow({ provider, scenario }: CallbackFlowProps) {
             </p>
           </div>
         </div>
+        {errorMessage ? (
+          <p className="rounded-card border border-danger bg-paper p-4 text-sm text-danger">
+            {errorMessage}
+          </p>
+        ) : null}
       </section>
     </main>
   );
