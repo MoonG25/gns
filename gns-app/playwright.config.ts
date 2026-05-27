@@ -38,7 +38,7 @@ export default defineConfig({
   ],
   webServer: shouldLaunchWebServer
     ? {
-        command: 'pnpm dev',
+        command: 'pnpm --filter @gns/web dev',
         reuseExistingServer: process.env.CI !== 'true',
         timeout: 120_000,
         url: 'http://127.0.0.1:3000',

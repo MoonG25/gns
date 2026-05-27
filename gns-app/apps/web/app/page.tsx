@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { ThemeToggle } from './theme-toggle';
 
 export default function HomePage() {
@@ -18,7 +20,15 @@ export default function HomePage() {
               before feature work begins.
             </p>
           </div>
-          <ThemeToggle />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              className="inline-flex min-h-touch-md items-center justify-center rounded-card border border-accent bg-accent px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-accent-on transition hover:brightness-95"
+              href="/ui"
+            >
+              Open UI showcase
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -49,7 +59,7 @@ export default function HomePage() {
             <h2 className="mt-3 font-display text-2xl">UI primitives</h2>
             <p className="mt-3 text-sm leading-6 text-ink-2">
               다음 마일스톤에서 Button, Modal, Toast, Input 등 핵심 primitive를
-              Storybook과 함께 쌓을 준비가 되었습니다.
+              실제 showcase와 Storybook 기준으로 검증할 준비가 되었습니다.
             </p>
           </article>
         </div>
