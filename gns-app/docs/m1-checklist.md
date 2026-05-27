@@ -15,8 +15,8 @@ Status snapshot for the primitive milestone defined in `design_handoff_gns/docs/
 - [x] Playwright interaction coverage now exercises `Drawer`, `ActionSheet`, `SegmentedControl`, and toast stacking on the showcase route
 - [x] Storybook is installed with a shared root config and picks up `packages/ui` stories
 - [x] `jest-axe` accessibility assertions cover representative primitives
+- [x] Representative Storybook screenshots are captured for mobile, tablet, and desktop states
 
 ## Remaining Follow-ups
 
-- [ ] Capture visual QA screenshots for mobile, tablet, and desktop states
 - [ ] Verify all stories inside an actual Storybook viewport addon workflow
