@@ -1,0 +1,19 @@
+{
+  "name": "@gns/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./tailwind.preset": "./tailwind.preset.ts",
+    "./tokens.json": "./tokens.json"
+  },
+  "sideEffects": [
+    "./tokens.css"
+  ],
+  "scripts": {
+    "build": "tsx build.ts",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -9,5 +9,9 @@
     "build": "tsc -p tsconfig.json --emitDeclarationOnly",
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   }
 }
