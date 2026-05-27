@@ -1,7 +1,15 @@
+export { Avatar } from './Avatar';
+export type { AvatarPresence, AvatarProps, AvatarRole } from './Avatar';
+export { Banner } from './Banner';
+export type { BannerProps } from './Banner';
 export { Button } from './Button';
 export type { ButtonProps } from './Button';
+export { Chip } from './Chip';
+export type { ChipProps, ChipVariant } from './Chip';
 export { Input } from './Input';
 export type { InputProps, InputStatus } from './Input';
+export { Tabs } from './Tabs';
+export type { TabsItem, TabsProps } from './Tabs';
 export { THEME_STORAGE_KEY, getNextTheme, isThemeMode } from './theme-mode';
 export type { ThemeMode } from './theme-mode';
 export { Toggle } from './Toggle';
