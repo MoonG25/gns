@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { AppSession, LobbyExperience } from '@gns/types';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 type LobbyPlaceholderProps = {
   experience: LobbyExperience;
@@ -31,6 +32,14 @@ type LobbyFilter = {
   available: boolean;
   game: 'ALL' | keyof typeof GAMES;
   sort: 'new' | 'soon';
+};
+
+type CreateRoomPayload = {
+  desc: string;
+  game: keyof typeof GAMES;
+  max: number;
+  title: string;
+  visibility: 'private' | 'public';
 };
 
 type FeedKind = 'close' | 'full' | 'join' | 'new' | 'soon';
@@ -328,9 +337,11 @@ function Stat({
 function GameCover({
   game,
   height = 132,
+  width,
 }: {
   game: keyof typeof GAMES;
   height?: number;
+  width?: number;
 }) {
   const meta = GAMES[game];
 
@@ -340,6 +351,7 @@ function GameCover({
       style={{
         background: `linear-gradient(135deg, hsl(${meta.hue},45%,35%) 0%, hsl(${meta.hue},25%,18%) 100%)`,
         height,
+        width,
       }}
     >
       <div
@@ -673,6 +685,368 @@ function FilterPopover({
   );
 }
 
+function ModalHeader({
+  ix,
+  onClose,
+  sub,
+  title,
+}: {
+  ix: string;
+  onClose: () => void;
+  sub: string;
+  title: string;
+}) {
+  return (
+    <div className="flex items-start gap-3 border-b border-line-2 px-6 pb-4 pt-5">
+      <div className="flex-1">
+        <div className="mono caps text-[10px] tracking-[0.16em] text-ink-3">
+          {ix} {'//'}
+        </div>
+        <h2 className="display mt-1 text-[22px] font-bold tracking-[-0.01em]">
+          {title}
+        </h2>
+        <p className="mt-1 text-xs text-ink-2">{sub}</p>
+      </div>
+      <button
+        aria-label="Close create room modal"
+        className="gns-btn icon ghost"
+        onClick={onClose}
+        type="button"
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
+function FieldLabel({
+  children,
+  required = false,
+}: {
+  children: ReactNode;
+  required?: boolean;
+}) {
+  return (
+    <div className="mb-1.5 flex items-center gap-1">
+      <span className="mono caps text-[10px] tracking-[0.12em] text-ink-2">
+        {children}
+      </span>
+      {required ? <span className="text-[10px] text-danger">*</span> : null}
+    </div>
+  );
+}
+
+function FieldHint({
+  children,
+  right,
+}: {
+  children: ReactNode;
+  right?: string;
+}) {
+  return (
+    <div className="mt-1 flex justify-between gap-3 text-[10px] text-ink-3">
+      <span>{children}</span>
+      {right ? <span className="mono">{right}</span> : null}
+    </div>
+  );
+}
+
+function VisibilityCard({
+  active,
+  desc,
+  icon,
+  onClick,
+  title,
+}: {
+  active: boolean;
+  desc: string;
+  icon: string;
+  onClick: () => void;
+  title: string;
+}) {
+  return (
+    <button
+      className={[
+        'surface p-3.5 text-left transition',
+        active ? 'border-ink bg-paper-hi' : 'hover:border-line',
+      ].join(' ')}
+      onClick={onClick}
+      type="button"
+    >
+      <div className="flex items-center gap-2">
+        <span className="text-lg">{icon}</span>
+        <span className="text-[13px] font-semibold">{title}</span>
+        {active ? (
+          <span className="mono ml-auto text-[10px] text-accent">SELECTED</span>
+        ) : null}
+      </div>
+      <p className="mt-1.5 text-[11px] leading-5 text-ink-3">{desc}</p>
+    </button>
+  );
+}
+
+function CreateRoomModal({
+  onClose,
+  onCreate,
+  open,
+}: {
+  onClose: () => void;
+  onCreate: (payload: CreateRoomPayload) => void;
+  open: boolean;
+}) {
+  const [title, setTitle] = useState('');
+  const [game, setGame] = useState<keyof typeof GAMES>('VAL');
+  const [max, setMax] = useState(5);
+  const [visibility, setVisibility] = useState<'private' | 'public'>('public');
+  const [desc, setDesc] = useState('');
+  const [gameOpen, setGameOpen] = useState(false);
+  const [gameQuery, setGameQuery] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) {
+    return null;
+  }
+
+  const selectedGame = GAMES[game];
+  const gameResults = searchGames(gameQuery).filter(
+    (
+      candidate,
+    ): candidate is {
+      active: true;
+      code: keyof typeof GAMES;
+      name: string;
+      pub: string;
+    } => candidate.active && candidate.code in GAMES,
+  );
+
+  function submit(): void {
+    const trimmedTitle = title.trim();
+
+    if (!trimmedTitle) {
+      setError('방 제목을 입력해주세요');
+      return;
+    }
+
+    onCreate({
+      desc: desc.trim(),
+      game,
+      max,
+      title: trimmedTitle,
+      visibility,
+    });
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] grid place-items-center bg-overlay p-5 backdrop-blur-md"
+      onClick={onClose}
+      role="presentation"
+    >
+      <section
+        aria-modal="true"
+        className="surface notch max-h-[90vh] w-[620px] max-w-full overflow-auto bg-paper shadow-panel"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+      >
+        <ModalHeader
+          ix="01"
+          onClose={onClose}
+          sub="모집 1시간 · 방은 최대 24시간 유지 (방장이 나가면 즉시 폐쇄)"
+          title="새 방 만들기"
+        />
+
+        <div className="flex flex-col gap-4 p-6">
+          <div>
+            <FieldLabel>방 제목</FieldLabel>
+            <input
+              className="min-h-[42px] w-full border border-line-2 bg-paper-hi px-3 text-sm outline-none placeholder:text-ink-3 focus:border-ink"
+              maxLength={30}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                setError(null);
+              }}
+              placeholder="발로 듀오 구해요 / 다이아 이상"
+              value={title}
+            />
+            <FieldHint right={`${title.length}/30`}>
+              방 안에 들어오기 전 가장 먼저 보이는 정보예요.
+            </FieldHint>
+          </div>
+
+          <div>
+            <FieldLabel required>
+              게임 선택{' '}
+              <span className="text-[10px] font-normal text-warn">
+                · 생성 후 변경 불가
+              </span>
+            </FieldLabel>
+            <button
+              className="surface-hi flex w-full items-center gap-3 p-2.5 text-left"
+              onClick={() => setGameOpen((currentValue) => !currentValue)}
+              type="button"
+            >
+              <GameCover game={game} height={40} width={40} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13px] font-semibold">
+                  {selectedGame.name}
+                </div>
+                <div className="mono text-[10px] text-ink-3">
+                  STEAM · {selectedGame.pub}
+                </div>
+              </div>
+              <span className="text-ink-3">{gameOpen ? '▲' : '⌕'}</span>
+            </button>
+
+            {gameOpen ? (
+              <div className="surface mt-1 overflow-hidden">
+                <div className="flex items-center gap-2 border-b border-line-2 px-2.5 py-2">
+                  <span className="text-ink-3">⌕</span>
+                  <input
+                    autoFocus
+                    className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-ink-3"
+                    onChange={(event) => setGameQuery(event.target.value)}
+                    placeholder="Steam 게임 검색 · 158K+"
+                    value={gameQuery}
+                  />
+                  {gameQuery ? (
+                    <button
+                      className="border-0 bg-transparent text-sm text-ink-3"
+                      onClick={() => setGameQuery('')}
+                      type="button"
+                    >
+                      ×
+                    </button>
+                  ) : null}
+                </div>
+                <div className="max-h-[220px] overflow-auto">
+                  {gameResults.map((candidate) => {
+                    const selected = game === candidate.code;
+
+                    return (
+                      <button
+                        className={[
+                          'flex w-full items-center gap-2.5 border-b border-line-3 px-2.5 py-2 text-left',
+                          selected ? 'bg-ink text-paper' : 'bg-transparent',
+                        ].join(' ')}
+                        key={candidate.code}
+                        onClick={() => {
+                          setGame(candidate.code);
+                          setGameOpen(false);
+                          setGameQuery('');
+                        }}
+                        type="button"
+                      >
+                        <GameCover
+                          game={candidate.code}
+                          height={28}
+                          width={28}
+                        />
+                        <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                          {candidate.name}
+                        </span>
+                        <span className="mono caps text-[9px] tracking-[0.1em] opacity-60">
+                          {candidate.code}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="bg-paper-2 px-2.5 py-1.5">
+                  <span className="mono text-[9px] tracking-[0.06em] text-ink-3">
+                    {gameQuery
+                      ? `${gameResults.length} 매칭`
+                      : '인기 게임 · 더 찾으려면 입력하세요'}{' '}
+                    · Steam 158,420개 게임 중
+                  </span>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <div>
+            <FieldLabel required>인원 (2 ~ 16)</FieldLabel>
+            <div className="grid grid-cols-4 gap-1 md:grid-cols-8">
+              {[2, 3, 4, 5, 6, 8, 10, 16].map((value) => (
+                <button
+                  className={[
+                    'border px-2 py-2 text-xs font-semibold',
+                    max === value
+                      ? 'border-ink bg-ink text-paper'
+                      : 'border-line-2 bg-paper-hi text-ink',
+                  ].join(' ')}
+                  key={value}
+                  onClick={() => setMax(value)}
+                  type="button"
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <FieldLabel required>공개 범위</FieldLabel>
+            <div className="grid gap-2 md:grid-cols-2">
+              <VisibilityCard
+                active={visibility === 'public'}
+                desc="로비에서 누구나 검색해서 입장"
+                icon="🌐"
+                onClick={() => setVisibility('public')}
+                title="공개방"
+              />
+              <VisibilityCard
+                active={visibility === 'private'}
+                desc="6자리 코드 / 링크로만 입장"
+                icon="🔒"
+                onClick={() => setVisibility('private')}
+                title="비공개방"
+              />
+            </div>
+          </div>
+
+          <div>
+            <FieldLabel>
+              설명 <span className="text-[10px] text-ink-3">(선택)</span>
+            </FieldLabel>
+            <textarea
+              className="min-h-[92px] w-full resize-none border border-line-2 bg-paper-hi px-3 py-2 text-sm outline-none placeholder:text-ink-3 focus:border-ink"
+              maxLength={200}
+              onChange={(event) => setDesc(event.target.value)}
+              placeholder="모집 조건 / 음성 채널 / 분위기 등"
+              value={desc}
+            />
+            <FieldHint right={`${desc.length}/200`}>
+              방 안에 들어와야 볼 수 있는 안내문이에요.
+            </FieldHint>
+          </div>
+
+          {error ? (
+            <div className="mono border border-danger bg-[color-mix(in_srgb,var(--danger)_8%,var(--paper))] px-3 py-2 text-[11px] tracking-[0.08em] text-danger">
+              {error}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-line-2 px-6 py-4 sm:flex-row sm:items-center">
+          <div className="mono text-[10px] leading-5 tracking-[0.06em] text-ink-3">
+            모집 60:00 → 마감 → 방 24h 교신
+            <br />
+            방장 퇴장 → 즉시 폐쇄
+          </div>
+          <div className="flex gap-2 sm:ml-auto">
+            <button className="gns-btn ghost" onClick={onClose} type="button">
+              취소
+            </button>
+            <button className="gns-btn primary" onClick={submit} type="button">
+              방 만들기 →
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function AutoFeedInner({ max = 5 }: { max?: number }) {
   const [events, setEvents] = useState<FeedEvent[]>(FEED_SEED.slice(0, max));
   const [, forceRender] = useState(0);
@@ -777,12 +1151,14 @@ export function LobbyPlaceholder({
   experience,
   session,
 }: LobbyPlaceholderProps) {
+  const router = useRouter();
   const [filter, setFilter] = useState<LobbyFilter>({
     available: false,
     game: 'ALL',
     sort: 'new',
   });
   const [filterOpen, setFilterOpen] = useState(false);
+  const [createRoomOpen, setCreateRoomOpen] = useState(false);
 
   const filteredRooms = useMemo(() => {
     let rooms = ROOMS;
@@ -849,7 +1225,11 @@ export function LobbyPlaceholder({
             </span>
           ) : null}
         </button>
-        <button className="gns-btn primary lg justify-center" type="button">
+        <button
+          className="gns-btn primary lg justify-center"
+          onClick={() => setCreateRoomOpen(true)}
+          type="button"
+        >
           <span className="mr-0.5 text-base">＋</span> 방 만들기
         </button>
       </div>
@@ -891,7 +1271,11 @@ export function LobbyPlaceholder({
           <div className="mb-4.5 text-sm text-ink-2">
             조건에 맞는 방이 없어요
           </div>
-          <button className="gns-btn primary" type="button">
+          <button
+            className="gns-btn primary"
+            onClick={() => setCreateRoomOpen(true)}
+            type="button"
+          >
             ＋ 직접 만들기
           </button>
         </div>
@@ -912,6 +1296,14 @@ export function LobbyPlaceholder({
         onClose={() => setFilterOpen(false)}
         open={filterOpen}
         setFilter={setFilter}
+      />
+      <CreateRoomModal
+        onClose={() => setCreateRoomOpen(false)}
+        onCreate={() => {
+          setCreateRoomOpen(false);
+          router.push('/room');
+        }}
+        open={createRoomOpen}
       />
       {filteredRooms.length > 0 ? <FloatingFeed /> : null}
     </div>
