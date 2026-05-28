@@ -1,6 +1,6 @@
 'use client';
 
-import { createDemoSession } from '@gns/api-client';
+import { createDemoSessionResponse } from '@gns/api-client';
 import type { AuthProvider } from '@gns/types';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -34,13 +34,17 @@ export function OnboardingPage({ provider, redirectTo }: OnboardingPageProps) {
 
   async function finishOnboarding(): Promise<void> {
     try {
-      await createDemoSession({
+      const response = await createDemoSessionResponse({
         favoriteGames,
         nickname,
         notificationsEnabled: notificationsOn,
         provider: provider as AuthProvider,
         scenario: 'new',
       });
+
+      if (!response.session || !response.experience) {
+        throw new Error('Demo onboarding did not return a session payload.');
+      }
 
       startFinishingTransition(() => {
         router.push(safeRedirectTarget ?? '/lobby');

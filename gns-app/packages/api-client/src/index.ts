@@ -14,18 +14,22 @@ async function parseSessionResponse(
   return (await response.json()) as SessionResponse;
 }
 
-export async function getSession(): Promise<SessionResponse['session']> {
+export async function getSessionResponse(): Promise<SessionResponse> {
   const response = await fetch('/api/auth/session', {
     cache: 'no-store',
     credentials: 'same-origin',
   });
 
-  return (await parseSessionResponse(response)).session;
+  return parseSessionResponse(response);
 }
 
-export async function createDemoSession(
+export async function getSession(): Promise<SessionResponse['session']> {
+  return (await getSessionResponse()).session;
+}
+
+export async function createDemoSessionResponse(
   input: CreateDemoSessionInput,
-): Promise<SessionResponse['session']> {
+): Promise<SessionResponse> {
   const response = await fetch('/api/auth/demo-login', {
     body: JSON.stringify(input),
     credentials: 'same-origin',
@@ -35,7 +39,13 @@ export async function createDemoSession(
     method: 'POST',
   });
 
-  return (await parseSessionResponse(response)).session;
+  return parseSessionResponse(response);
+}
+
+export async function createDemoSession(
+  input: CreateDemoSessionInput,
+): Promise<SessionResponse['session']> {
+  return (await createDemoSessionResponse(input)).session;
 }
 
 export async function deleteSession(): Promise<void> {

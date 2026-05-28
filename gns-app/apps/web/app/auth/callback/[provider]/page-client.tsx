@@ -1,6 +1,6 @@
 'use client';
 
-import { createDemoSession } from '@gns/api-client';
+import { createDemoSessionResponse } from '@gns/api-client';
 import type { AuthProvider } from '@gns/types';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -50,10 +50,14 @@ export function CallbackFlow({
       const finishFlow = async () => {
         try {
           if (scenario === 'existing') {
-            await createDemoSession({
+            const response = await createDemoSessionResponse({
               provider: provider as AuthProvider,
               scenario: 'existing',
             });
+
+            if (!response.session || !response.experience) {
+              throw new Error('Demo sign-in did not return a session payload.');
+            }
           }
 
           router.replace(getNextHref(provider, redirectTo, scenario));
