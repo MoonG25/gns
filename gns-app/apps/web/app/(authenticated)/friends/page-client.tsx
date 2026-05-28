@@ -1,46 +1,30 @@
 'use client';
 
-import type { AppSession } from '@gns/types';
+import type { AppSession, FriendsExperience } from '@gns/types';
 import { Avatar, Button, Chip } from '@gns/ui';
 
-const FRIEND_GROUPS = [
-  {
-    label: 'Ready now',
-    people: [
-      { game: 'Valorant', nickname: 'LunaSupport', presence: 'on' as const },
-      { game: 'TFT', nickname: 'DraftFox', presence: 'on' as const },
-    ],
-  },
-  {
-    label: 'Follow up later',
-    people: [
-      { game: 'LoL', nickname: 'QueueMint', presence: 'off' as const },
-      { game: 'Apex', nickname: 'PatchScout', presence: 'off' as const },
-    ],
-  },
-];
-
 type FriendsPageClientProps = {
+  experience: FriendsExperience;
   session: AppSession;
 };
 
-export function FriendsPageClient({ session }: FriendsPageClientProps) {
+export function FriendsPageClient({
+  experience,
+  session,
+}: FriendsPageClientProps) {
   return (
     <div className="space-y-6">
       <section className="rounded-card border border-line bg-paper p-6 shadow-panel">
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-3">
           Friends
         </p>
-        <h1 className="mt-3 font-display text-3xl">
-          {session.user.nickname}&apos;s squad radar
-        </h1>
+        <h1 className="mt-3 font-display text-3xl">{experience.heading}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-ink-2">
-          Friends now reflect the active session persona. The next API batch can
-          replace these cards with live relationship edges and invite status.
+          {experience.intro}
         </p>
       </section>
 
-      {FRIEND_GROUPS.map((group) => (
+      {experience.groups.map((group) => (
         <section
           className="rounded-card border border-line-2 bg-paper p-5 shadow-card"
           key={group.label}
@@ -50,9 +34,7 @@ export function FriendsPageClient({ session }: FriendsPageClientProps) {
               <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-3">
                 {group.label}
               </p>
-              <p className="mt-2 text-sm text-ink-2">
-                Best matches for {session.user.favoriteGames.join(' / ')}
-              </p>
+              <p className="mt-2 text-sm text-ink-2">{group.summary}</p>
             </div>
             <Chip selected variant="accent">
               {group.people.length} players

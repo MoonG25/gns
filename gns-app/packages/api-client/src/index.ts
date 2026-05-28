@@ -8,7 +8,7 @@ async function parseSessionResponse(
   }
 
   if (response.status === 204) {
-    return { session: null };
+    return { experience: null, session: null };
   }
 
   return (await response.json()) as SessionResponse;

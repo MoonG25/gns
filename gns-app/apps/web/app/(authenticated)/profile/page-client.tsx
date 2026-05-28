@@ -1,13 +1,17 @@
 'use client';
 
-import type { AppSession } from '@gns/types';
+import type { AppSession, ProfileExperience } from '@gns/types';
 import { Avatar, Chip } from '@gns/ui';
 
 type ProfilePageClientProps = {
+  experience: ProfileExperience;
   session: AppSession;
 };
 
-export function ProfilePageClient({ session }: ProfilePageClientProps) {
+export function ProfilePageClient({
+  experience,
+  session,
+}: ProfilePageClientProps) {
   return (
     <div className="space-y-6">
       <section className="rounded-card border border-line bg-paper p-6 shadow-panel">
@@ -25,7 +29,7 @@ export function ProfilePageClient({ session }: ProfilePageClientProps) {
                 Profile
               </p>
               <h1 className="mt-2 font-display text-3xl">
-                {session.user.nickname}
+                {experience.heading}
               </h1>
               <p className="mt-2 text-sm text-ink-2">
                 Provider: {session.user.provider} · Presence:{' '}
@@ -41,7 +45,7 @@ export function ProfilePageClient({ session }: ProfilePageClientProps) {
 
       <section className="rounded-card border border-line-2 bg-paper p-5 shadow-card">
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-3">
-          Favorite games
+          {experience.favoriteGamesHeading}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           {session.user.favoriteGames.map((game) => (
@@ -54,16 +58,16 @@ export function ProfilePageClient({ session }: ProfilePageClientProps) {
 
       <section className="rounded-card border border-line-2 bg-paper p-5 shadow-card">
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-3">
-          Notification settings
+          {experience.notificationHeading}
         </p>
         <div className="mt-4 rounded-card border border-line-2 bg-paper-hi p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm text-ink">
-                Room invites and reminder notifications
+                {experience.notificationHeading}
               </p>
               <p className="mt-1 text-xs uppercase tracking-[0.14em] text-ink-3">
-                Session-backed preference preview
+                {experience.notificationDescription}
               </p>
             </div>
             <Chip selected={session.user.notificationsEnabled} variant="accent">

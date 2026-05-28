@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { buildExperienceFromSession } from '@gns/msw/mock-auth';
 
 import { getSessionFromCookieStore } from '../../../lib/auth/session';
 import { LobbyPlaceholder } from './placeholder';
@@ -10,5 +11,10 @@ export default async function LobbyPage() {
     return null;
   }
 
-  return <LobbyPlaceholder session={session} />;
+  return (
+    <LobbyPlaceholder
+      experience={buildExperienceFromSession(session).lobby}
+      session={session}
+    />
+  );
 }

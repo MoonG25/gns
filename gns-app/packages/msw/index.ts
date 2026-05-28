@@ -1,5 +1,6 @@
 export { authHandlers } from './handlers/auth';
 export {
+  buildExperienceFromSession,
   buildDemoSessionUser,
   buildSessionFromUser,
   parseSessionUser,

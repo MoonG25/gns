@@ -1,6 +1,8 @@
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 
+import { buildExperienceFromSession } from '@gns/msw/mock-auth';
+
 import {
   clearSessionCookies,
   getSessionFromCookieStore,
@@ -8,9 +10,11 @@ import {
 
 export async function GET() {
   const cookieStore = await cookies();
+  const session = getSessionFromCookieStore(cookieStore);
 
   return NextResponse.json({
-    session: getSessionFromCookieStore(cookieStore),
+    experience: session ? buildExperienceFromSession(session) : null,
+    session,
   });
 }
 

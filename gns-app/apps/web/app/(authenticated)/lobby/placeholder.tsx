@@ -1,51 +1,25 @@
 'use client';
 
-import type { AppSession } from '@gns/types';
+import type { AppSession, LobbyExperience } from '@gns/types';
 import { useState } from 'react';
 
 import { Avatar, Banner, Button, Chip, Tabs } from '@gns/ui';
 
 type LobbyPlaceholderProps = {
+  experience: LobbyExperience;
   session: AppSession;
 };
 
-export function LobbyPlaceholder({ session }: LobbyPlaceholderProps) {
+export function LobbyPlaceholder({
+  experience,
+  session,
+}: LobbyPlaceholderProps) {
   const [activeTab, setActiveTab] = useState('discover');
-  const initialFilters = [
-    'ranked',
-    session.user.notificationsEnabled ? 'voice' : null,
-  ].filter((value): value is string => value !== null);
+  const initialFilters = experience.filters
+    .filter((filter) => filter.selected)
+    .map((filter) => filter.id);
   const [selectedFilters, setSelectedFilters] =
     useState<string[]>(initialFilters);
-  const personalizedRooms = [
-    {
-      game: session.user.favoriteGames[0] ?? 'Valorant',
-      host: session.user.nickname,
-      id: 'room-hosting',
-      members: '4 / 5',
-      title: `${session.user.nickname}'s next ${session.user.favoriteGames[0] ?? 'ranked'} push`,
-    },
-    {
-      game: session.user.favoriteGames[1] ?? 'LoL',
-      host: 'LunaSupport',
-      id: 'room-2',
-      members: '2 / 5',
-      title: 'Chill normals with voice',
-    },
-    {
-      game: 'Apex',
-      host: 'PixelTank',
-      id: 'room-3',
-      members: '1 / 3',
-      title: 'Looking for one more carry',
-    },
-  ];
-
-  const filters = [
-    { id: 'ranked', label: 'Ranked' },
-    { id: 'voice', label: 'Voice chat' },
-    { id: 'newbie', label: 'Newbie friendly' },
-  ];
 
   return (
     <div className="space-y-6">
@@ -57,55 +31,25 @@ export function LobbyPlaceholder({ session }: LobbyPlaceholderProps) {
             </p>
             <div className="space-y-2">
               <h1 className="font-display text-display-sm leading-none md:text-display-lg">
-                Welcome back, {session.user.nickname}
+                {experience.heading}
               </h1>
               <p className="max-w-2xl text-sm leading-6 text-ink-2 md:text-base">
-                Your {session.user.provider} session is live. Favorite games,
-                notification preference, and role now feed directly into the
-                lobby shell so the next batch can swap mock data for the real
-                API without changing the layout contract.
+                {experience.intro}
               </p>
             </div>
           </div>
-          <Button variant="primary">
-            {session.user.role === 'host' ? 'Host room' : 'Join with code'}
-          </Button>
+          <Button variant="primary">{experience.ctaLabel}</Button>
         </div>
       </div>
 
-      <Banner
-        id="lobby-placeholder"
-        title={`${session.notificationCount} session updates are waiting`}
-      >
-        Mobile now has a 56px top bar with left and right drawers, while desktop
-        gets the 72px top bar and profile / notification affordances. Redirect
-        recovery and session hydration are both active in this batch.
+      <Banner id="lobby-placeholder" title={experience.bannerTitle}>
+        {experience.bannerDescription}
       </Banner>
 
-      <Tabs
-        active={activeTab}
-        onChange={setActiveTab}
-        tabs={[
-          {
-            count: 12 + session.user.favoriteGames.length,
-            id: 'discover',
-            label: 'Discover',
-          },
-          {
-            count: session.user.favoriteGames.length + 2,
-            id: 'saved',
-            label: 'Saved',
-          },
-          {
-            count: session.user.role === 'host' ? 3 : 1,
-            id: 'hosting',
-            label: 'Hosting',
-          },
-        ]}
-      />
+      <Tabs active={activeTab} onChange={setActiveTab} tabs={experience.tabs} />
 
       <div className="flex gap-3 overflow-x-auto pb-2">
-        {filters.map((filter) => {
+        {experience.filters.map((filter) => {
           const isSelected = selectedFilters.includes(filter.id);
 
           return (
@@ -128,7 +72,7 @@ export function LobbyPlaceholder({ session }: LobbyPlaceholderProps) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        {personalizedRooms.map((room) => (
+        {experience.rooms.map((room) => (
           <article
             className="rounded-card border border-line-2 bg-paper p-5 shadow-card"
             key={room.id}
@@ -140,10 +84,8 @@ export function LobbyPlaceholder({ session }: LobbyPlaceholderProps) {
             <div className="mt-4 flex items-center gap-3">
               <Avatar
                 nickname={room.host}
-                presence={room.host === session.user.nickname ? 'on' : 'off'}
-                role={
-                  room.host === session.user.nickname ? session.user.role : null
-                }
+                presence={room.isHostedByUser ? 'on' : 'off'}
+                role={room.isHostedByUser ? session.user.role : null}
                 userId={room.id}
               />
               <div>
@@ -154,7 +96,7 @@ export function LobbyPlaceholder({ session }: LobbyPlaceholderProps) {
               </div>
             </div>
             <Button className="mt-5" fullWidth variant="ghost">
-              {room.host === session.user.nickname ? 'Open room' : 'Enter room'}
+              {room.isHostedByUser ? 'Open room' : 'Enter room'}
             </Button>
           </article>
         ))}

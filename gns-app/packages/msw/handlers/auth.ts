@@ -4,6 +4,7 @@ import type { CreateDemoSessionInput, SessionResponse } from '@gns/types';
 
 import {
   buildDemoSessionUser,
+  buildExperienceFromSession,
   buildSessionFromUser,
   parseSessionUser,
   SESSION_COOKIE_NAME,
@@ -27,13 +28,15 @@ function getSessionResponse(request: Request): SessionResponse {
   );
 
   if (!hasActiveSession) {
-    return { session: null };
+    return { experience: null, session: null };
   }
 
   const sessionUser = parseSessionUser(serializedUser);
+  const session = sessionUser ? buildSessionFromUser(sessionUser) : null;
 
   return {
-    session: sessionUser ? buildSessionFromUser(sessionUser) : null,
+    experience: session ? buildExperienceFromSession(session) : null,
+    session,
   };
 }
 
@@ -47,7 +50,10 @@ export const authHandlers = [
     const session = buildSessionFromUser(sessionUser);
 
     return HttpResponse.json(
-      { session },
+      {
+        experience: buildExperienceFromSession(session),
+        session,
+      },
       {
         headers: {
           'Set-Cookie': [
