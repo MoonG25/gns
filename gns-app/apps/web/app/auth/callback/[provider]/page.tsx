@@ -1,3 +1,5 @@
+import { resolveDemoAuthScenario } from '@gns/types';
+
 import { CallbackFlow } from './page-client';
 
 type CallbackPageProps = {
@@ -6,7 +8,7 @@ type CallbackPageProps = {
   }>;
   searchParams: Promise<{
     redirectTo?: string;
-    scenario?: 'existing' | 'failed' | 'new' | 'suspended';
+    scenario?: string;
   }>;
 };
 
@@ -21,7 +23,7 @@ export default async function CallbackPage({
     <CallbackFlow
       provider={provider}
       redirectTo={redirectTo}
-      scenario={scenario}
+      scenario={resolveDemoAuthScenario(scenario)}
     />
   );
 }

@@ -36,7 +36,7 @@ test('existing user demo reaches the lobby shell', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Google returning demo' }).click();
 
-  await expect(page.getByText('Scenario: existing')).toBeVisible();
+  await expect(page.getByText('Returning user')).toBeVisible();
   await page.waitForURL('**/lobby', { timeout: 5000 });
 
   await expect(
@@ -45,6 +45,21 @@ test('existing user demo reaches the lobby shell', async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'GNS' })).toBeVisible();
+});
+
+test('failed auth demo reaches the failure state without a session', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Failed sign-in demo' }).click();
+
+  await expect(page.getByText('Provider failure')).toBeVisible();
+  await page.waitForURL('**/auth/signin-failed', { timeout: 5000 });
+  await expect(
+    page.getByRole('heading', {
+      name: 'We could not finish the provider sign-in',
+    }),
+  ).toBeVisible();
 });
 
 test('authenticated sessions are redirected away from onboarding routes', async ({
@@ -109,7 +124,7 @@ test('new user demo completes consent and onboarding before entering lobby', asy
   await page.goto('/');
   await page.getByRole('link', { name: 'Discord signup demo' }).click();
 
-  await expect(page.getByText('Scenario: new')).toBeVisible();
+  await expect(page.getByText('New user')).toBeVisible();
   await page.waitForURL('**/auth/consent?provider=discord', { timeout: 5000 });
 
   await page.getByRole('switch', { name: /old enough to use gns/i }).click();

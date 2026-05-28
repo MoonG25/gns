@@ -1,7 +1,8 @@
 'use client';
 
 import { createDemoSessionResponse } from '@gns/api-client';
-import type { AuthProvider } from '@gns/types';
+import { DEMO_AUTH_OUTCOMES } from '@gns/types';
+import type { AuthProvider, DemoAuthScenario } from '@gns/types';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -10,7 +11,7 @@ import { normalizeRedirectTarget } from '../../../../lib/auth/session';
 type CallbackFlowProps = {
   provider: string;
   redirectTo?: string;
-  scenario: 'existing' | 'failed' | 'new' | 'suspended';
+  scenario: DemoAuthScenario;
 };
 
 const REDIRECT_DELAY_MS = 2200;
@@ -21,15 +22,16 @@ function getNextHref(
   scenario: CallbackFlowProps['scenario'],
 ): string {
   const safeRedirectTarget = normalizeRedirectTarget(redirectTo);
+  const outcome = DEMO_AUTH_OUTCOMES[scenario];
 
-  switch (scenario) {
-    case 'existing':
+  switch (outcome.nextStep) {
+    case 'session':
       return safeRedirectTarget ?? '/lobby';
     case 'suspended':
       return '/account/suspended';
     case 'failed':
       return '/auth/signin-failed';
-    case 'new':
+    case 'consent':
     default:
       return safeRedirectTarget
         ? `/auth/consent?provider=${provider}&redirectTo=${encodeURIComponent(safeRedirectTarget)}`
@@ -44,12 +46,13 @@ export function CallbackFlow({
 }: CallbackFlowProps) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const outcome = DEMO_AUTH_OUTCOMES[scenario];
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       const finishFlow = async () => {
         try {
-          if (scenario === 'existing') {
+          if (outcome.createsSession) {
             const response = await createDemoSessionResponse({
               provider: provider as AuthProvider,
               scenario: 'existing',
@@ -76,7 +79,7 @@ export function CallbackFlow({
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [provider, redirectTo, router, scenario]);
+  }, [outcome.createsSession, provider, redirectTo, router, scenario]);
 
   return (
     <main className="min-h-screen px-page py-8 text-ink">
@@ -89,9 +92,7 @@ export function CallbackFlow({
             Connecting {provider}
           </h1>
           <p className="text-sm leading-6 text-ink-2">
-            The real callback exchange will call the auth API. For now this
-            screen waits 2.2 seconds and then branches to the matching demo
-            outcome.
+            {outcome.callbackDescription}
           </p>
         </div>
         <div className="flex items-center gap-4 rounded-card border border-line-2 bg-paper-hi p-4">
@@ -100,7 +101,7 @@ export function CallbackFlow({
             className="inline-block size-5 animate-spin rounded-full border-2 border-current border-r-transparent text-accent"
           />
           <div>
-            <p className="text-sm text-ink">Scenario: {scenario}</p>
+            <p className="text-sm text-ink">{outcome.callbackLabel}</p>
             <p className="text-xs uppercase tracking-[0.14em] text-ink-3">
               redirecting to {getNextHref(provider, redirectTo, scenario)}
             </p>

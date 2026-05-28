@@ -1,12 +1,15 @@
 import Link from 'next/link';
+import { DEMO_AUTH_OUTCOMES } from '@gns/types';
 
 export default function SuspendedAccountPage() {
+  const outcome = DEMO_AUTH_OUTCOMES.suspended;
+
   return (
     <main className="min-h-screen px-page py-8 text-ink">
       <section className="mx-auto flex max-w-2xl flex-col gap-6 rounded-card border border-danger bg-paper p-6 shadow-panel md:p-8">
         <div className="space-y-3">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-danger">
-            Account suspended
+            {outcome.statusLabel}
           </p>
           <h1 className="font-display text-display-sm leading-none">
             This account is temporarily suspended

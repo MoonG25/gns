@@ -1,26 +1,14 @@
 import Link from 'next/link';
+import { DEMO_AUTH_OUTCOMES } from '@gns/types';
 
 import { normalizeRedirectTarget } from '../lib/auth/session';
 import { ThemeToggle } from './theme-toggle';
 
 const AUTH_SCENARIOS = [
-  {
-    description:
-      '약관 동의와 온보딩을 거쳐 로비로 들어가는 신규 사용자 흐름입니다.',
-    href: '/auth/callback/discord?scenario=new',
-    label: 'Discord signup demo',
-  },
-  {
-    description:
-      '콜백 직후 세션 쿠키를 심고 바로 로비로 들어가는 기존 사용자 흐름입니다.',
-    href: '/auth/callback/google?scenario=existing',
-    label: 'Google returning demo',
-  },
-  {
-    description: '정지된 계정 분기를 바로 확인하는 예외 시나리오입니다.',
-    href: '/auth/callback/steam?scenario=suspended',
-    label: 'Suspended account demo',
-  },
+  DEMO_AUTH_OUTCOMES.new,
+  DEMO_AUTH_OUTCOMES.existing,
+  DEMO_AUTH_OUTCOMES.suspended,
+  DEMO_AUTH_OUTCOMES.failed,
 ];
 
 type HomePageProps = {
@@ -78,22 +66,24 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             {AUTH_SCENARIOS.map((scenario) => (
               <article
                 className="rounded-card border border-line-2 bg-paper p-5 shadow-card"
-                key={scenario.label}
+                key={scenario.scenario}
               >
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-3">
-                  Auth demo
+                  {scenario.statusLabel}
                 </p>
-                <h2 className="mt-3 font-display text-2xl">{scenario.label}</h2>
+                <h2 className="mt-3 font-display text-2xl">
+                  {scenario.landingLabel}
+                </h2>
                 <p className="mt-3 text-sm leading-6 text-ink-2">
-                  {scenario.description}
+                  {scenario.landingDescription}
                 </p>
                 <Link
-                  aria-label={scenario.label}
+                  aria-label={scenario.landingLabel}
                   className="mt-5 inline-flex min-h-touch-md items-center justify-center rounded-card border border-accent bg-accent px-4 py-3 font-mono text-xs uppercase tracking-[0.16em] text-accent-on transition hover:brightness-95"
                   href={
                     safeRedirectTarget
-                      ? `${scenario.href}&redirectTo=${encodeURIComponent(safeRedirectTarget)}`
-                      : scenario.href
+                      ? `/auth/callback/${scenario.defaultProvider}?scenario=${scenario.scenario}&redirectTo=${encodeURIComponent(safeRedirectTarget)}`
+                      : `/auth/callback/${scenario.defaultProvider}?scenario=${scenario.scenario}`
                   }
                 >
                   Start flow
