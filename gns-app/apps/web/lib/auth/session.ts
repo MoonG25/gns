@@ -10,7 +10,7 @@ import {
   serializeSessionUser,
 } from '@gns/msw/mock-auth';
 
-type CookieReader = {
+export type CookieReader = {
   get(name: string): { value: string } | undefined;
 };
 

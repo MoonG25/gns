@@ -1,12 +1,8 @@
 import { NextResponse } from 'next/server';
 
-import {
-  buildDemoSessionUser,
-  buildExperienceFromSession,
-  buildSessionFromUser,
-} from '@gns/msw/mock-auth';
 import type { CreateDemoSessionInput } from '@gns/types';
 
+import { createDemoAuthSession } from '../../../../lib/auth/service';
 import { writeSessionCookies } from '../../../../lib/auth/session';
 
 export async function POST(request: Request) {
@@ -19,12 +15,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const sessionUser = buildDemoSessionUser(input);
-  const session = buildSessionFromUser(sessionUser);
-  const response = NextResponse.json({
-    experience: buildExperienceFromSession(session),
-    session,
-  });
+  const { payload, sessionUser } = createDemoAuthSession(input);
+  const response = NextResponse.json(payload);
 
   writeSessionCookies(response, sessionUser);
 
