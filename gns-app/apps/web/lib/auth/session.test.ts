@@ -44,6 +44,7 @@ test('active session cookies resolve into an app session', () => {
 
 test('guard helpers classify protected and auth routes', () => {
   expect(isProtectedRoute('/lobby')).toBe(true);
+  expect(isProtectedRoute('/room')).toBe(true);
   expect(isProtectedRoute('/ui')).toBe(false);
   expect(isAuthFlowRoute('/auth/consent?provider=discord')).toBe(true);
   expect(isAuthFlowRoute('/auth/signin-failed')).toBe(false);

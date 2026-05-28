@@ -14,7 +14,7 @@ type AppShellProps = {
 
 const NAV_ITEMS = [
   { href: '/lobby', ix: '01', label: '로비' },
-  { href: '/lobby', ix: '02', label: '내 방' },
+  { href: '/room', ix: '02', label: '내 방 ● LIVE' },
   { href: '/friends', ix: '03', label: '친구' },
 ];
 
@@ -84,6 +84,7 @@ export function AppShell({ children, session }: AppShellProps) {
     }
 
     setCode('');
+    router.push('/room');
   }
 
   return (
@@ -103,6 +104,7 @@ export function AppShell({ children, session }: AppShellProps) {
           {NAV_ITEMS.map((item) => {
             const isActive =
               (item.ix === '01' && pathname.startsWith('/lobby')) ||
+              (item.ix === '02' && pathname.startsWith('/room')) ||
               (item.ix === '03' && pathname.startsWith('/friends'));
 
             return (

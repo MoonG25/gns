@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { AppSession, LobbyExperience } from '@gns/types';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -428,7 +429,7 @@ function RoomCard({ room }: { room: LobbyRoom }) {
   const full = current >= room.max;
   const soon = room.recruitLeft < 15;
 
-  return (
+  const card = (
     <article
       className={[
         'surface group flex cursor-pointer flex-col overflow-hidden bg-paper-hi transition',
@@ -482,6 +483,16 @@ function RoomCard({ room }: { room: LobbyRoom }) {
         </div>
       </div>
     </article>
+  );
+
+  if (full) {
+    return card;
+  }
+
+  return (
+    <Link aria-label={`${room.title} 입장`} className="block" href="/room">
+      {card}
+    </Link>
   );
 }
 

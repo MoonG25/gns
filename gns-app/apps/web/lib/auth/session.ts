@@ -14,7 +14,12 @@ export type CookieReader = {
   get(name: string): { value: string } | undefined;
 };
 
-export const PROTECTED_ROUTE_PREFIXES = ['/friends', '/lobby', '/profile'];
+export const PROTECTED_ROUTE_PREFIXES = [
+  '/friends',
+  '/lobby',
+  '/profile',
+  '/room',
+];
 export const AUTH_FLOW_ROUTE_PREFIXES = ['/auth/consent', '/onboarding'];
 
 function getFallbackSessionUser(): SessionUser {

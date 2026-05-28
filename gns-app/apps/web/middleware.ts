@@ -37,6 +37,7 @@ export const config = {
     '/friends/:path*',
     '/lobby/:path*',
     '/profile/:path*',
+    '/room/:path*',
     '/auth/consent/:path*',
     '/onboarding/:path*',
   ],
