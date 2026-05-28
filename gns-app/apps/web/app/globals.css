@@ -15,11 +15,24 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(circle at top left, color-mix(in srgb, var(--accent) 16%, transparent), transparent 38%),
-    radial-gradient(circle at bottom right, color-mix(in srgb, var(--accent) 10%, transparent), transparent 42%),
-    linear-gradient(180deg, var(--bg), color-mix(in srgb, var(--paper) 92%, var(--bg)));
+    radial-gradient(
+      circle at top left,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 42%
+    ),
+    linear-gradient(
+      180deg,
+      var(--bg),
+      color-mix(in srgb, var(--paper) 92%, var(--bg))
+    );
   color: var(--ink);
   font-family: var(--font-sans);
+  word-break: keep-all;
 }
 
 body::before {
@@ -33,4 +46,210 @@ body::before {
   background-size: 24px 24px;
   opacity: 0.75;
   pointer-events: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: 'ss03', 'zero', 'cv02';
+}
+
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.caps {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.surface {
+  background: var(--paper);
+  border: 1px solid var(--line-2);
+}
+
+.surface-hi {
+  background: var(--paper-hi);
+  border: 1px solid var(--line-2);
+}
+
+.notch {
+  --n: 10px;
+  clip-path: polygon(
+    0 var(--n),
+    var(--n) 0,
+    100% 0,
+    100% calc(100% - var(--n)),
+    calc(100% - var(--n)) 100%,
+    0 100%
+  );
+}
+
+.notch-sm {
+  --n: 6px;
+}
+
+@keyframes gns-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+}
+
+.pulse {
+  animation: gns-pulse 1.8s ease-in-out infinite;
+  background: var(--success);
+  border-radius: 50%;
+  display: inline-block;
+  height: 8px;
+  width: 8px;
+}
+
+.gns-btn {
+  --n: 6px;
+  align-items: center;
+  appearance: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  clip-path: polygon(
+    0 var(--n),
+    var(--n) 0,
+    100% 0,
+    100% calc(100% - var(--n)),
+    calc(100% - var(--n)) 100%,
+    0 100%
+  );
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  font:
+    600 12px/1 var(--font-sans),
+    sans-serif;
+  gap: 8px;
+  letter-spacing: 0.04em;
+  padding: 9px 14px;
+  text-transform: uppercase;
+  transition:
+    transform 0.08s,
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+  white-space: nowrap;
+}
+
+.gns-btn:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.gns-btn:active {
+  transform: translateY(1px);
+}
+
+.gns-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-on);
+}
+
+.gns-btn.primary:hover {
+  filter: brightness(0.92);
+}
+
+.gns-btn.ghost {
+  background: transparent;
+  border-color: var(--line-2);
+  color: var(--ink-2);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.gns-btn.ghost:hover {
+  background: var(--paper-hi);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.gns-btn.lg {
+  font-size: 13px;
+  padding: 12px 20px;
+}
+
+.gns-btn.icon {
+  height: 34px;
+  justify-content: center;
+  padding: 8px;
+  width: 34px;
+}
+
+.gns-toggle {
+  background: var(--paper-hi);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+  height: 18px;
+  position: relative;
+  width: 32px;
+}
+
+.gns-toggle::after {
+  background: var(--ink);
+  content: '';
+  height: 14px;
+  left: 1px;
+  position: absolute;
+  top: 1px;
+  transition: left 0.15s;
+  width: 14px;
+}
+
+.gns-toggle.on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.gns-toggle.on::after {
+  background: var(--accent-on);
+  left: 15px;
+}
+
+.gns-avatar {
+  align-items: center;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--ink);
+  display: inline-flex;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  justify-content: center;
+  position: relative;
+}
+
+.gns-avatar.empty {
+  background: transparent;
+  border-color: var(--ink-4);
+  border-style: dashed;
+  color: var(--ink-4);
+}
+
+.gns-avatar .crown {
+  font-size: 11px;
+  left: -2px;
+  line-height: 1;
+  position: absolute;
+  top: -7px;
 }
