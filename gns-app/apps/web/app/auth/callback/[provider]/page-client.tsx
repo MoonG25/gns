@@ -1,12 +1,10 @@
 'use client';
 
-import { createDemoSessionResponse } from '@gns/api-client';
+import { exchangeDemoProvider } from '@gns/api-client';
 import { DEMO_AUTH_OUTCOMES } from '@gns/types';
 import type { AuthProvider, DemoAuthScenario } from '@gns/types';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-
-import { normalizeRedirectTarget } from '../../../../lib/auth/session';
 
 type CallbackFlowProps = {
   provider: string;
@@ -15,29 +13,6 @@ type CallbackFlowProps = {
 };
 
 const REDIRECT_DELAY_MS = 2200;
-
-function getNextHref(
-  provider: string,
-  redirectTo: string | undefined,
-  scenario: CallbackFlowProps['scenario'],
-): string {
-  const safeRedirectTarget = normalizeRedirectTarget(redirectTo);
-  const outcome = DEMO_AUTH_OUTCOMES[scenario];
-
-  switch (outcome.nextStep) {
-    case 'session':
-      return safeRedirectTarget ?? '/lobby';
-    case 'suspended':
-      return '/account/suspended';
-    case 'failed':
-      return '/auth/signin-failed';
-    case 'consent':
-    default:
-      return safeRedirectTarget
-        ? `/auth/consent?provider=${provider}&redirectTo=${encodeURIComponent(safeRedirectTarget)}`
-        : `/auth/consent?provider=${provider}`;
-  }
-}
 
 export function CallbackFlow({
   provider,
@@ -52,18 +27,21 @@ export function CallbackFlow({
     const timeoutId = window.setTimeout(() => {
       const finishFlow = async () => {
         try {
-          if (outcome.createsSession) {
-            const response = await createDemoSessionResponse({
-              provider: provider as AuthProvider,
-              scenario: 'existing',
-            });
+          const exchange = await exchangeDemoProvider({
+            provider: provider as AuthProvider,
+            redirectTo,
+            scenario,
+          });
 
-            if (!response.session || !response.experience) {
-              throw new Error('Demo sign-in did not return a session payload.');
-            }
+          if (
+            exchange.outcome.createsSession &&
+            (!exchange.sessionResponse.session ||
+              !exchange.sessionResponse.experience)
+          ) {
+            throw new Error('Demo sign-in did not return a session payload.');
           }
 
-          router.replace(getNextHref(provider, redirectTo, scenario));
+          router.replace(exchange.nextHref);
         } catch (error) {
           setErrorMessage(
             error instanceof Error
@@ -79,7 +57,7 @@ export function CallbackFlow({
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [outcome.createsSession, provider, redirectTo, router, scenario]);
+  }, [provider, redirectTo, router, scenario]);
 
   return (
     <main className="min-h-screen px-page py-8 text-ink">
@@ -103,7 +81,7 @@ export function CallbackFlow({
           <div>
             <p className="text-sm text-ink">{outcome.callbackLabel}</p>
             <p className="text-xs uppercase tracking-[0.14em] text-ink-3">
-              redirecting to {getNextHref(provider, redirectTo, scenario)}
+              waiting for provider exchange
             </p>
           </div>
         </div>

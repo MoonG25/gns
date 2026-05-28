@@ -1,7 +1,11 @@
 import { buildDemoSessionUser } from '@gns/msw/mock-auth';
 
 import { writeSessionCookies } from './session';
-import { createDemoAuthSession, readAuthSession } from './service';
+import {
+  createDemoAuthSession,
+  exchangeDemoAuthProvider,
+  readAuthSession,
+} from './service';
 
 function createCookieStore(cookieValues: Record<string, string>) {
   return {
@@ -53,4 +57,35 @@ test('createDemoAuthSession returns the cookie profile and public payload', () =
   expect(result.sessionUser.nickname).toBe('QueueKeeper');
   expect(result.payload.session?.user.provider).toBe('google');
   expect(result.payload.experience?.profile.heading).toBe('QueueKeeper');
+});
+
+test('exchangeDemoAuthProvider creates a session for returning users', () => {
+  const result = exchangeDemoAuthProvider({
+    provider: 'google',
+    redirectTo: '/profile',
+    scenario: 'existing',
+  });
+
+  expect(result.sessionUser?.nickname).toBe('QueueKeeper');
+  expect(result.response.nextHref).toBe('/profile');
+  expect(result.response.sessionResponse.session?.user.provider).toBe('google');
+});
+
+test('exchangeDemoAuthProvider keeps non-session outcomes side effect free', () => {
+  const failed = exchangeDemoAuthProvider({
+    provider: 'discord',
+    scenario: 'failed',
+  });
+  const onboarding = exchangeDemoAuthProvider({
+    provider: 'discord',
+    redirectTo: '/friends',
+    scenario: 'new',
+  });
+
+  expect(failed.sessionUser).toBeUndefined();
+  expect(failed.response.nextHref).toBe('/auth/signin-failed');
+  expect(failed.response.sessionResponse.session).toBeNull();
+  expect(onboarding.response.nextHref).toBe(
+    '/auth/consent?provider=discord&redirectTo=%2Ffriends',
+  );
 });

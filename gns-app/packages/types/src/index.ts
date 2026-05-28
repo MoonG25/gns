@@ -171,6 +171,18 @@ export type SessionResponse = {
   session: AppSession | null;
 };
 
+export type ProviderExchangeInput = {
+  provider: AuthProvider;
+  redirectTo?: string;
+  scenario: DemoAuthScenario;
+};
+
+export type ProviderExchangeResponse = {
+  nextHref: string;
+  outcome: DemoAuthOutcome;
+  sessionResponse: SessionResponse;
+};
+
 export type CreateDemoSessionInput = {
   favoriteGames?: string[];
   nickname?: string;
