@@ -1,7 +1,7 @@
 'use client';
 
 import type { AppSession, LobbyExperience } from '@gns/types';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 type LobbyPlaceholderProps = {
   experience: LobbyExperience;
@@ -30,6 +30,15 @@ type LobbyFilter = {
   available: boolean;
   game: 'ALL' | keyof typeof GAMES;
   sort: 'new' | 'soon';
+};
+
+type FeedKind = 'close' | 'full' | 'join' | 'new' | 'soon';
+
+type FeedEvent = {
+  id: string;
+  kind: FeedKind;
+  text: string;
+  when: number;
 };
 
 const GAMES = {
@@ -147,6 +156,90 @@ const ROOMS: LobbyRoom[] = [
   },
 ];
 
+const FEED_SEED: FeedEvent[] = [
+  {
+    id: 's1',
+    kind: 'join',
+    text: '히든 → 발로 듀오 입장',
+    when: Date.now() - 5000,
+  },
+  {
+    id: 's2',
+    kind: 'full',
+    text: 'CS2 5스택 // 풀방',
+    when: Date.now() - 34000,
+  },
+  {
+    id: 's3',
+    kind: 'soon',
+    text: '롤 칼바람 // 8분 남음',
+    when: Date.now() - 42000,
+  },
+  {
+    id: 's4',
+    kind: 'new',
+    text: '오버워치 경쟁 신규',
+    when: Date.now() - 62000,
+  },
+  {
+    id: 's5',
+    kind: 'close',
+    text: '데바데 한판 // 마감',
+    when: Date.now() - 78000,
+  },
+];
+
+const FEED_TEMPLATES = [
+  {
+    kind: 'join' as const,
+    text: (name: string, game: string) => `${name} → ${game} 입장`,
+  },
+  {
+    kind: 'new' as const,
+    text: (name: string, game: string) => `${game} 신규 방 // ${name}`,
+  },
+  {
+    kind: 'full' as const,
+    text: (_name: string, game: string) => `${game} 5스택 // 풀방`,
+  },
+  {
+    kind: 'soon' as const,
+    text: (_name: string, game: string) => `${game} 모집 마감 임박`,
+  },
+  {
+    kind: 'close' as const,
+    text: (_name: string, game: string) => `${game} 방 종료됨`,
+  },
+];
+
+const FEED_NAMES = [
+  '레오',
+  '히든',
+  '미아',
+  '준코',
+  '오월',
+  '히가',
+  '준석',
+  '류',
+  '하늘',
+  '별',
+  '곰',
+  '엘',
+  '제이',
+  '타이',
+  '매',
+];
+
+const FEED_GAMES = ['VAL', 'LOL', 'CS2', 'OW2', 'APEX', 'PAL', 'DBD', 'TFT'];
+
+const FEED_COLORS: Record<FeedKind, string> = {
+  close: 'var(--ink-4)',
+  full: 'var(--ink-3)',
+  join: 'var(--success)',
+  new: 'var(--accent)',
+  soon: 'var(--danger)',
+};
+
 function searchGames(query: string) {
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -161,6 +254,43 @@ function searchGames(query: string) {
       game.pub.toLowerCase().includes(normalizedQuery)
     );
   }).slice(0, 16);
+}
+
+function createFeedEvent(): FeedEvent {
+  const template =
+    FEED_TEMPLATES[Math.floor(Math.random() * FEED_TEMPLATES.length)] ??
+    FEED_TEMPLATES[0]!;
+  const name =
+    FEED_NAMES[Math.floor(Math.random() * FEED_NAMES.length)] ?? '레오';
+  const game =
+    FEED_GAMES[Math.floor(Math.random() * FEED_GAMES.length)] ?? 'VAL';
+
+  return {
+    id: Math.random().toString(36).slice(2, 9),
+    kind: template.kind,
+    text: template.text(name, game),
+    when: Date.now(),
+  };
+}
+
+function getRelativeTime(time: number): string {
+  const seconds = Math.floor((Date.now() - time) / 1000);
+
+  if (seconds < 5) {
+    return '방금';
+  }
+
+  if (seconds < 60) {
+    return `${seconds}s`;
+  }
+
+  const minutes = Math.floor(seconds / 60);
+
+  if (minutes < 60) {
+    return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+
+  return `${Math.floor(minutes / 60)}h`;
 }
 
 function Stat({
@@ -532,6 +662,106 @@ function FilterPopover({
   );
 }
 
+function AutoFeedInner({ max = 5 }: { max?: number }) {
+  const [events, setEvents] = useState<FeedEvent[]>(FEED_SEED.slice(0, max));
+  const [, forceRender] = useState(0);
+
+  useEffect(() => {
+    const tick = window.setInterval(() => {
+      setEvents((currentEvents) =>
+        [createFeedEvent(), ...currentEvents].slice(0, max),
+      );
+    }, 4200);
+
+    return () => window.clearInterval(tick);
+  }, [max]);
+
+  useEffect(() => {
+    const tick = window.setInterval(() => {
+      forceRender((currentValue) => currentValue + 1);
+    }, 5000);
+
+    return () => window.clearInterval(tick);
+  }, []);
+
+  return (
+    <div className="mono flex flex-col gap-1 text-[11px]">
+      {events.map((event, index) => (
+        <div
+          className="feed-row flex gap-2 text-ink-2"
+          key={event.id}
+          style={{ opacity: 1 - index * 0.1 }}
+        >
+          <span className="w-9 shrink-0 text-ink-3">
+            {getRelativeTime(event.when)}
+          </span>
+          <span
+            className="mt-1 size-1.5 shrink-0"
+            style={{ background: FEED_COLORS[event.kind] }}
+          />
+          <span className="min-w-0 flex-1 truncate">{event.text}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FloatingFeed() {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <div
+      className="fixed bottom-4 right-4 z-30 hidden drop-shadow-2xl transition-[width] duration-200 md:block"
+      style={{ width: open ? 268 : 124 }}
+    >
+      <div
+        className="overflow-hidden border border-line-2"
+        style={{
+          backdropFilter: 'blur(14px) saturate(140%)',
+          background: 'color-mix(in srgb, var(--paper) 88%, transparent)',
+        }}
+      >
+        {open ? (
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2 border-b border-line-3 px-3 py-2.5">
+              <span className="pulse" />
+              <span className="mono caps text-[10px] tracking-[0.14em]">
+                LIVE FEED
+              </span>
+              <span className="mono ml-auto text-[9px] text-ink-3">
+                지난 5분
+              </span>
+              <button
+                aria-label="Collapse live feed"
+                className="grid size-[18px] place-items-center border-0 bg-transparent p-0 text-xs text-ink-3"
+                onClick={() => setOpen(false)}
+                type="button"
+              >
+                ▼
+              </button>
+            </div>
+            <div className="px-3 pb-2.5 pt-2">
+              <AutoFeedInner />
+            </div>
+          </div>
+        ) : (
+          <button
+            className="flex w-full items-center gap-2 border-0 bg-transparent px-3.5 py-2.5 text-ink"
+            onClick={() => setOpen(true)}
+            type="button"
+          >
+            <span className="pulse" />
+            <span className="mono caps text-[10px] tracking-[0.14em]">
+              LIVE FEED
+            </span>
+            <span className="ml-auto text-xs text-ink-3">▲</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function LobbyPlaceholder({
   experience,
   session,
@@ -672,6 +902,7 @@ export function LobbyPlaceholder({
         open={filterOpen}
         setFilter={setFilter}
       />
+      {filteredRooms.length > 0 ? <FloatingFeed /> : null}
     </div>
   );
 }

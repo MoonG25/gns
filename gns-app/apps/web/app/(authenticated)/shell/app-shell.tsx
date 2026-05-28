@@ -89,7 +89,7 @@ export function AppShell({ children, session }: AppShellProps) {
   return (
     <div className="min-h-screen text-ink">
       <header
-        className="sticky top-0 z-50 flex h-[60px] items-center border-b border-line-2 px-5 backdrop-blur-xl"
+        className="sticky top-0 z-50 flex h-[60px] items-center border-b border-line-2 px-3 backdrop-blur-xl md:px-5"
         style={{
           background: 'color-mix(in srgb, var(--bg) 80%, transparent)',
         }}
@@ -97,7 +97,7 @@ export function AppShell({ children, session }: AppShellProps) {
         <Link aria-label="GNS" className="shrink-0" href="/lobby">
           <Logo />
         </Link>
-        <div className="ml-5 mr-1 h-7 w-px bg-line-2" />
+        <div className="ml-3 mr-1 h-7 w-px bg-line-2 md:ml-5" />
 
         <nav className="flex min-w-0 items-center overflow-x-auto">
           {NAV_ITEMS.map((item) => {
@@ -108,7 +108,7 @@ export function AppShell({ children, session }: AppShellProps) {
             return (
               <Link
                 className={[
-                  'flex h-[60px] items-center gap-2 border-b-2 px-3.5 transition',
+                  'flex h-[60px] items-center gap-1.5 border-b-2 px-2.5 transition md:gap-2 md:px-3.5',
                   isActive
                     ? 'border-accent text-ink'
                     : 'border-transparent text-ink-3 hover:text-ink-2',
@@ -119,7 +119,9 @@ export function AppShell({ children, session }: AppShellProps) {
                 <span className="mono caps text-[9px] opacity-60">
                   {item.ix}
                 </span>
-                <span className="caps text-xs">{item.label}</span>
+                <span className="caps text-[11px] md:text-xs">
+                  {item.label}
+                </span>
               </Link>
             );
           })}
@@ -160,7 +162,7 @@ export function AppShell({ children, session }: AppShellProps) {
 
           <button
             aria-label="Open notifications"
-            className="gns-btn icon ghost relative rounded-none"
+            className="gns-btn icon ghost relative hidden rounded-none sm:inline-flex"
             onClick={() => {
               setProfileOpen(false);
               setNotificationsOpen((currentValue) => !currentValue);
@@ -186,7 +188,7 @@ export function AppShell({ children, session }: AppShellProps) {
           </button>
 
           <button
-            className="flex h-[34px] items-center gap-2 border border-line-2 bg-paper-hi py-0 pl-2.5 pr-1.5"
+            className="flex h-[34px] items-center gap-1.5 border border-line-2 bg-paper-hi py-0 pl-2 pr-1.5 md:gap-2 md:pl-2.5"
             onClick={() => {
               setNotificationsOpen(false);
               setProfileOpen((currentValue) => !currentValue);
