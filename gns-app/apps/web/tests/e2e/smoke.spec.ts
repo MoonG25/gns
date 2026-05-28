@@ -8,10 +8,12 @@ test('unauthenticated protected routes redirect to landing', async ({
   await page.waitForURL('**/?redirectTo=%2Flobby');
   await expect(
     page.getByRole('heading', {
-      name: 'Find your next squad in one calm flow',
+      name: '지금 이 게임, 같이 할 사람 찾고 있어요?',
     }),
   ).toBeVisible();
-  await expect(page.getByText('Sign in to continue to /lobby')).toBeVisible();
+  await expect(
+    page.getByText('계속하려면 로그인해 주세요: /lobby'),
+  ).toBeVisible();
 });
 
 test('marketing landing loads with auth demo entry points', async ({
@@ -21,7 +23,7 @@ test('marketing landing loads with auth demo entry points', async ({
 
   await expect(
     page.getByRole('heading', {
-      name: 'Find your next squad in one calm flow',
+      name: '지금 이 게임, 같이 할 사람 찾고 있어요?',
     }),
   ).toBeVisible();
   await expect(
@@ -57,7 +59,7 @@ test('failed auth demo reaches the failure state without a session', async ({
   await page.waitForURL('**/auth/signin-failed', { timeout: 5000 });
   await expect(
     page.getByRole('heading', {
-      name: 'We could not finish the provider sign-in',
+      name: '로그인할 수 없어요',
     }),
   ).toBeVisible();
 });
