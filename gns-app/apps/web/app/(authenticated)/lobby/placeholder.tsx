@@ -838,7 +838,7 @@ function CreateRoomModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] grid place-items-center bg-overlay p-5 backdrop-blur-md"
+      className="fixed inset-0 z-[100] grid items-start justify-items-center overflow-y-auto bg-overlay p-4 py-5 backdrop-blur-md sm:place-items-center sm:p-5"
       onClick={onClose}
       role="presentation"
     >

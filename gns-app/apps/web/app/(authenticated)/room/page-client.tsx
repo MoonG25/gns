@@ -133,7 +133,7 @@ function RoomHud({
         </div>
       </div>
 
-      <div className="grid min-w-[300px] flex-1 border border-line bg-paper md:ml-auto md:max-w-[480px] md:grid-cols-[1fr_1px_1fr]">
+      <div className="grid w-full min-w-0 flex-1 border border-line bg-paper md:ml-auto md:max-w-[480px] md:grid-cols-[1fr_1px_1fr] lg:min-w-[300px]">
         <div className="flex items-center gap-3 p-3">
           <svg height="36" viewBox="0 0 36 36" width="36">
             <circle
@@ -346,7 +346,7 @@ function ModalShell({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[100] grid place-items-center bg-overlay p-5 backdrop-blur-md"
+      className="fixed inset-0 z-[100] grid items-start justify-items-center overflow-y-auto bg-overlay p-4 py-5 backdrop-blur-md sm:place-items-center sm:p-5"
       onClick={onClose}
       role="presentation"
     >
@@ -400,13 +400,13 @@ function ConfirmDialog({
         <p className="mt-1 text-xs text-ink-2">{sub}</p>
       </div>
       <div className="px-6 py-5">{body}</div>
-      <div className="flex items-center gap-2 border-t border-line-2 px-6 py-4">
+      <div className="flex flex-col gap-3 border-t border-line-2 px-6 py-4 sm:flex-row sm:items-center">
         {footnote ? (
           <p className="mono text-[10px] tracking-[0.04em] text-ink-3">
             {footnote}
           </p>
         ) : null}
-        <div className="ml-auto flex gap-2">
+        <div className="flex gap-2 sm:ml-auto">
           <button className="gns-btn ghost" onClick={onCancel} type="button">
             {secondary}
           </button>
@@ -522,7 +522,7 @@ function UserProfileModal({
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 border-t border-line-2 p-4">
+      <div className="grid gap-2 border-t border-line-2 p-4 sm:grid-cols-3">
         <button
           className={[
             'gns-btn justify-center',
@@ -648,7 +648,7 @@ function ReportFormModal({
         </label>
       </div>
 
-      <div className="flex justify-end gap-2 border-t border-line-2 px-6 py-4">
+      <div className="flex flex-col-reverse justify-end gap-2 border-t border-line-2 px-6 py-4 sm:flex-row">
         <button className="gns-btn ghost" onClick={onCancel} type="button">
           취소
         </button>
@@ -674,7 +674,7 @@ function ToastNotice({
   return (
     <div
       className={[
-        'mono fixed bottom-5 left-1/2 z-[120] -translate-x-1/2 border px-4 py-3 text-[11px] font-semibold tracking-[0.08em] shadow-panel',
+        'mono fixed bottom-5 left-1/2 z-[120] w-[calc(100%-40px)] max-w-md -translate-x-1/2 border px-4 py-3 text-center text-[11px] font-semibold tracking-[0.08em] shadow-panel sm:w-auto',
         tone === 'danger'
           ? 'border-danger bg-[color-mix(in_srgb,var(--danger)_12%,var(--paper))] text-danger'
           : 'border-success bg-[color-mix(in_srgb,var(--success)_10%,var(--paper))] text-success',
@@ -818,7 +818,7 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
   }
 
   return (
-    <div className="flex h-[calc(100vh-60px)] flex-col gap-3 overflow-hidden px-page py-4 text-ink">
+    <div className="flex min-h-[calc(100vh-60px)] flex-col gap-3 overflow-auto px-page py-4 text-ink xl:h-[calc(100vh-60px)] xl:overflow-hidden">
       <RoomHud
         lifeLeft={lifeLeft}
         onCloseRoom={() => setConfirmType('close')}
@@ -826,12 +826,12 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
         recruitLeft={recruitLeft}
       />
 
-      <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[260px_minmax(0,1fr)_300px]">
-        <aside className="surface flex min-h-0 flex-col p-3.5">
+      <div className="grid gap-3 xl:min-h-0 xl:flex-1 xl:grid-cols-[260px_minmax(0,1fr)_300px]">
+        <aside className="surface flex flex-col p-3.5 xl:min-h-0">
           <div className="mono caps text-[10px] tracking-[0.16em] text-ink-3">
             CREW · 5/5
           </div>
-          <div className="mt-2 min-h-0 flex-1 overflow-auto">
+          <div className="mt-2 max-h-[260px] overflow-auto xl:min-h-0 xl:max-h-none xl:flex-1">
             {MEMBERS.map((member) => (
               <MemberRow
                 key={member.name}
@@ -861,9 +861,9 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
           </div>
         </aside>
 
-        <section className="surface flex min-h-0 flex-col">
+        <section className="surface flex min-h-[520px] flex-col xl:min-h-0">
           <div
-            className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-4"
+            className="flex min-h-[360px] flex-1 flex-col gap-2 overflow-auto p-4 xl:min-h-0"
             ref={scrollRef}
           >
             {messages.map((message, index) => (
@@ -871,7 +871,7 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
             ))}
           </div>
 
-          <div className="flex gap-2 border-t border-line-2 p-3">
+          <div className="flex flex-col gap-2 border-t border-line-2 p-3 sm:flex-row">
             <input
               className="min-h-[42px] flex-1 border border-line-2 bg-paper-hi px-3 text-sm outline-none placeholder:text-ink-3 focus:border-ink"
               onChange={(event) => setInput(event.target.value)}
@@ -893,13 +893,13 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
             </button>
           </div>
 
-          <div className="mono flex justify-between px-4 pb-3 text-[9px] tracking-[0.06em] text-ink-3">
+          <div className="mono flex flex-col gap-1 px-4 pb-3 text-[9px] tracking-[0.06em] text-ink-3 sm:flex-row sm:justify-between">
             <span>최대 500자 · 초당 3건</span>
             <span>※ 방 폐쇄 시 채팅 로그 삭제됨</span>
           </div>
         </section>
 
-        <aside className="grid min-h-0 content-start gap-3 overflow-auto">
+        <aside className="grid content-start gap-3 xl:min-h-0 xl:overflow-auto">
           <section className="surface p-3.5">
             <div className="mb-2 flex items-center justify-between">
               <div className="mono caps text-[10px] tracking-[0.16em] text-ink-3">
