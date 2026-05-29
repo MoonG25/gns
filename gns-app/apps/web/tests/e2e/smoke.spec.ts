@@ -15,6 +15,17 @@ async function seedActiveSession(page: Page): Promise<void> {
   ]);
 }
 
+async function expectNoHorizontalOverflow(
+  page: Page,
+  path: string,
+): Promise<void> {
+  const hasHorizontalOverflow = await page.evaluate(
+    () => document.body.scrollWidth > document.documentElement.clientWidth + 1,
+  );
+
+  expect(hasHorizontalOverflow, `${path} should fit the viewport`).toBe(false);
+}
+
 test('unauthenticated protected routes redirect to landing', async ({
   page,
 }) => {
@@ -285,26 +296,42 @@ test('authenticated demo supports the room creation to recap journey', async ({
 test('core demo pages do not introduce horizontal overflow', async ({
   page,
 }) => {
+  const publicPages = [
+    { path: '/', text: '지금 이 게임,' },
+    {
+      path: '/auth/consent?provider=discord',
+      text: '시작 전에',
+    },
+    {
+      path: '/onboarding?provider=discord',
+      text: '닉네임을 정해주세요',
+    },
+    {
+      path: '/account/suspended',
+      text: '이 계정은 일시 정지됐어요',
+    },
+  ];
+
+  for (const item of publicPages) {
+    await page.goto(item.path);
+    await expect(page.getByText(item.text)).toBeVisible();
+    await expectNoHorizontalOverflow(page, item.path);
+  }
+
   await seedActiveSession(page);
 
-  const pages = [
+  const authenticatedPages = [
     { path: '/lobby', text: 'Welcome back, NovaHost' },
     { path: '/room', text: '발로 듀오 구해요 플5 이상' },
     { path: '/invite/A3K7QM', text: '방에 초대받았어요' },
     { path: '/room/recap', text: '잘 만났어요' },
+    { path: '/profile', text: '76561198xxxxxxxxx' },
+    { path: '/friends', text: '같이 할 사람을' },
   ];
 
-  for (const item of pages) {
+  for (const item of authenticatedPages) {
     await page.goto(item.path);
     await expect(page.getByText(item.text)).toBeVisible();
-
-    const hasHorizontalOverflow = await page.evaluate(
-      () =>
-        document.body.scrollWidth > document.documentElement.clientWidth + 1,
-    );
-
-    expect(hasHorizontalOverflow, `${item.path} should fit the viewport`).toBe(
-      false,
-    );
+    await expectNoHorizontalOverflow(page, item.path);
   }
 });
