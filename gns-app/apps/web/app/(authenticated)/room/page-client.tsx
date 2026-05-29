@@ -465,13 +465,19 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
               <button className="gns-btn ghost justify-center" type="button">
                 코드
               </button>
-              <button className="gns-btn ghost justify-center" type="button">
+              <Link
+                className="gns-btn ghost justify-center"
+                href="/invite/A3K7QM"
+              >
                 링크
-              </button>
+              </Link>
             </div>
-            <p className="mono mt-2 text-center text-[9px] tracking-[0.06em] text-ink-3">
+            <Link
+              className="mono mt-2 block text-center text-[9px] tracking-[0.06em] text-ink-3 hover:text-ink"
+              href="/invite/A3K7QM"
+            >
               gns.gg/i/A3K7QM
-            </p>
+            </Link>
           </section>
 
           <section className="surface p-3.5">
