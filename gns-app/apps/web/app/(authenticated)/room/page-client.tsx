@@ -176,9 +176,9 @@ function RoomHud({
         </div>
       </div>
 
-      <button className="gns-btn border-danger text-danger" type="button">
+      <Link className="gns-btn border-danger text-danger" href="/room/recap">
         방 종료
-      </button>
+      </Link>
     </section>
   );
 }
