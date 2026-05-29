@@ -30,6 +30,8 @@ type ChatMessage =
       time: string;
     };
 
+type ProfileAction = 'block' | 'report' | null;
+
 const MEMBERS: RoomMember[] = [
   { host: true, name: '레오', steamPublic: true },
   { name: '히든', steamPublic: false },
@@ -42,6 +44,15 @@ const STEAM_ROWS = [
   { name: '히든', status: '↗ STEAM' },
   { name: '미아', status: '↗ STEAM' },
   { muted: true, name: '주니', status: '🔒 비공개' },
+];
+
+const REPORT_REASONS = [
+  '욕설/비매너',
+  '도배/광고',
+  '사기 시도',
+  '부적절 닉네임',
+  '미성년자 대상 위험',
+  '기타',
 ];
 
 function GameCover({ size = 48 }: { size?: number }) {
@@ -431,11 +442,21 @@ function RoomSummaryCard() {
 }
 
 function UserProfileModal({
+  blocked,
+  friendAdded,
   member,
+  onAddFriend,
+  onBlock,
   onClose,
+  onReport,
 }: {
+  blocked: boolean;
+  friendAdded: boolean;
   member: RoomMember;
+  onAddFriend: () => void;
+  onBlock: () => void;
   onClose: () => void;
+  onReport: () => void;
 }) {
   return (
     <ModalShell onClose={onClose} width="460px">
@@ -471,6 +492,11 @@ function UserProfileModal({
               <span className="mono bg-paper-2 px-2 py-1 text-[10px] tracking-[0.08em] text-ink-3">
                 {member.host ? 'HOST' : 'MEMBER'}
               </span>
+              {blocked ? (
+                <span className="mono bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] px-2 py-1 text-[10px] tracking-[0.08em] text-danger">
+                  BLOCKED
+                </span>
+              ) : null}
             </div>
             <div className="mono flex flex-col gap-1 text-[11px] text-ink-3">
               <span>가입 2026-04-08 · via Discord</span>
@@ -497,17 +523,165 @@ function UserProfileModal({
       </div>
 
       <div className="grid grid-cols-3 gap-2 border-t border-line-2 p-4">
-        <button className="gns-btn ghost justify-center" type="button">
-          친구 추가
+        <button
+          className={[
+            'gns-btn justify-center',
+            friendAdded ? 'primary' : 'ghost',
+          ].join(' ')}
+          onClick={onAddFriend}
+          type="button"
+        >
+          {friendAdded ? '✓ 친구' : '친구 추가'}
         </button>
-        <button className="gns-btn ghost justify-center" type="button">
+        <button
+          className="gns-btn ghost justify-center"
+          onClick={onReport}
+          type="button"
+        >
           🚩 신고
         </button>
-        <button className="gns-btn border-danger text-danger" type="button">
-          🚫 차단
+        <button
+          className="gns-btn border-danger text-danger"
+          disabled={blocked}
+          onClick={onBlock}
+          type="button"
+        >
+          {blocked ? '차단됨' : '🚫 차단'}
         </button>
       </div>
     </ModalShell>
+  );
+}
+
+function ReportFormModal({
+  member,
+  onCancel,
+  onSubmit,
+}: {
+  member: RoomMember;
+  onCancel: () => void;
+  onSubmit: (blockAlso: boolean) => void;
+}) {
+  const [reason, setReason] = useState(REPORT_REASONS[1]);
+  const [details, setDetails] = useState('');
+  const [blockAlso, setBlockAlso] = useState(true);
+
+  return (
+    <ModalShell onClose={onCancel} width="520px">
+      <div className="border-b border-line-2 px-6 pb-4 pt-5">
+        <div className="mono caps text-[10px] tracking-[0.16em] text-danger">
+          REPORT
+        </div>
+        <h2 className="display mt-1 text-xl font-bold tracking-[-0.01em]">
+          유저 신고
+        </h2>
+        <p className="mt-1 text-xs text-ink-2">
+          익명 처리됩니다. 평균 6시간 내 운영진 검토.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-4 p-6">
+        <div className="surface-hi flex items-center gap-3 p-3">
+          <Avatar nickname={member.name} size={36} userId={member.name} />
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] font-semibold">{member.name}</div>
+            <div className="mono mt-1 text-[10px] text-ink-3">
+              방: 발로 듀오 구해요 · {member.host ? 'HOST' : 'MEMBER'}
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div className="mono caps mb-2 text-[10px] tracking-[0.12em] text-ink-2">
+            신고 사유 <span className="text-danger">*</span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {REPORT_REASONS.map((item) => {
+              const selected = reason === item;
+
+              return (
+                <button
+                  className={[
+                    'border px-3 py-2 text-left text-xs font-medium',
+                    selected
+                      ? 'border-ink bg-ink text-paper'
+                      : 'border-line-2 bg-paper-hi text-ink',
+                  ].join(' ')}
+                  key={item}
+                  onClick={() => setReason(item)}
+                  type="button"
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <div className="mono caps mb-2 text-[10px] tracking-[0.12em] text-ink-2">
+            상세 설명 <span className="text-[10px] text-ink-3">(선택)</span>
+          </div>
+          <textarea
+            className="min-h-[92px] w-full resize-none border border-line-2 bg-paper-hi px-3 py-2 text-sm outline-none placeholder:text-ink-3 focus:border-ink"
+            maxLength={500}
+            onChange={(event) => setDetails(event.target.value)}
+            placeholder="언제, 어떤 일이 있었는지 적어주세요. 채팅 로그가 자동 첨부됩니다."
+            value={details}
+          />
+          <div className="mt-1 flex justify-between text-[10px] text-ink-3">
+            <span>개인정보는 적지 마세요</span>
+            <span className="mono">{details.length}/500</span>
+          </div>
+        </div>
+
+        <label className="surface-hi flex cursor-pointer items-start gap-3 bg-[color-mix(in_srgb,var(--accent)_4%,var(--paper-hi))] p-3">
+          <input
+            checked={blockAlso}
+            className="mt-0.5"
+            onChange={(event) => setBlockAlso(event.target.checked)}
+            type="checkbox"
+          />
+          <span className="text-xs leading-5 text-ink-2">
+            신고와 동시에 <b className="text-ink">차단</b>합니다 · 권장
+          </span>
+        </label>
+      </div>
+
+      <div className="flex justify-end gap-2 border-t border-line-2 px-6 py-4">
+        <button className="gns-btn ghost" onClick={onCancel} type="button">
+          취소
+        </button>
+        <button
+          className="gns-btn border-danger text-danger"
+          onClick={() => onSubmit(blockAlso)}
+          type="button"
+        >
+          신고 접수
+        </button>
+      </div>
+    </ModalShell>
+  );
+}
+
+function ToastNotice({
+  message,
+  tone = 'success',
+}: {
+  message: string;
+  tone?: 'danger' | 'success';
+}) {
+  return (
+    <div
+      className={[
+        'mono fixed bottom-5 left-1/2 z-[120] -translate-x-1/2 border px-4 py-3 text-[11px] font-semibold tracking-[0.08em] shadow-panel',
+        tone === 'danger'
+          ? 'border-danger bg-[color-mix(in_srgb,var(--danger)_12%,var(--paper))] text-danger'
+          : 'border-success bg-[color-mix(in_srgb,var(--success)_10%,var(--paper))] text-success',
+      ].join(' ')}
+    >
+      {message}
+    </div>
   );
 }
 
@@ -520,6 +694,13 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
     null,
   );
   const [profileMember, setProfileMember] = useState<RoomMember | null>(null);
+  const [profileAction, setProfileAction] = useState<ProfileAction>(null);
+  const [addedFriends, setAddedFriends] = useState<string[]>([]);
+  const [blockedMembers, setBlockedMembers] = useState<string[]>([]);
+  const [toast, setToast] = useState<{
+    message: string;
+    tone?: 'danger' | 'success';
+  } | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     { system: true, text: '히든 님이 입장했습니다' },
     {
@@ -567,6 +748,16 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
     });
   }, [messages.length]);
 
+  useEffect(() => {
+    if (!toast) {
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => setToast(null), 2600);
+
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
   function send(): void {
     const trimmedInput = input.trim();
 
@@ -585,6 +776,45 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
       },
     ]);
     setInput('');
+  }
+
+  function addFriend(member: RoomMember): void {
+    setAddedFriends((currentFriends) =>
+      currentFriends.includes(member.name)
+        ? currentFriends
+        : [...currentFriends, member.name],
+    );
+    setToast({ message: `${member.name} 님을 친구로 추가했어요` });
+  }
+
+  function blockMember(member: RoomMember): void {
+    setBlockedMembers((currentMembers) =>
+      currentMembers.includes(member.name)
+        ? currentMembers
+        : [...currentMembers, member.name],
+    );
+    setProfileAction(null);
+    setProfileMember(null);
+    setToast({ message: `${member.name} 님을 차단했어요`, tone: 'danger' });
+  }
+
+  function submitReport(member: RoomMember, blockAlso: boolean): void {
+    if (blockAlso) {
+      setBlockedMembers((currentMembers) =>
+        currentMembers.includes(member.name)
+          ? currentMembers
+          : [...currentMembers, member.name],
+      );
+    }
+
+    setProfileAction(null);
+    setProfileMember(null);
+    setToast({
+      message: blockAlso
+        ? `${member.name} 님 신고가 접수됐고 차단했어요`
+        : `${member.name} 님 신고가 접수됐어요`,
+      tone: blockAlso ? 'danger' : 'success',
+    });
   }
 
   return (
@@ -606,7 +836,10 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
               <MemberRow
                 key={member.name}
                 member={member}
-                onProfile={setProfileMember}
+                onProfile={(selectedMember) => {
+                  setProfileMember(selectedMember);
+                  setProfileAction(null);
+                }}
               />
             ))}
             <MemberRow
@@ -809,10 +1042,60 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
 
       {profileMember ? (
         <UserProfileModal
+          blocked={blockedMembers.includes(profileMember.name)}
+          friendAdded={addedFriends.includes(profileMember.name)}
           member={profileMember}
+          onAddFriend={() => addFriend(profileMember)}
+          onBlock={() => setProfileAction('block')}
           onClose={() => setProfileMember(null)}
+          onReport={() => setProfileAction('report')}
         />
       ) : null}
+
+      {profileMember && profileAction === 'report' ? (
+        <ReportFormModal
+          member={profileMember}
+          onCancel={() => setProfileAction(null)}
+          onSubmit={(blockAlso) => submitReport(profileMember, blockAlso)}
+        />
+      ) : null}
+
+      {profileMember && profileAction === 'block' ? (
+        <ConfirmDialog
+          body={
+            <div className="flex flex-col gap-3">
+              <div className="surface-hi flex items-center gap-3 p-3">
+                <Avatar
+                  nickname={profileMember.name}
+                  size={36}
+                  userId={profileMember.name}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[13px] font-semibold">
+                    {profileMember.name}
+                  </div>
+                  <div className="mono mt-1 text-[10px] text-ink-3">
+                    같은 방 멤버 · {profileMember.host ? 'HOST' : 'MEMBER'}
+                  </div>
+                </div>
+              </div>
+              <ul className="m-0 list-disc pl-5 text-xs leading-6 text-ink-2">
+                <li>상대가 만든 방은 로비에서 숨겨집니다</li>
+                <li>상대는 내 방에 들어올 수 없습니다</li>
+                <li>상대방에게 차단 사실이 알려지지 않아요</li>
+              </ul>
+            </div>
+          }
+          danger
+          onCancel={() => setProfileAction(null)}
+          onConfirm={() => blockMember(profileMember)}
+          primary="차단"
+          sub="차단은 양방향으로 적용돼요."
+          title={`${profileMember.name} 님을 차단하시겠어요?`}
+        />
+      ) : null}
+
+      {toast ? <ToastNotice message={toast.message} tone={toast.tone} /> : null}
     </div>
   );
 }
