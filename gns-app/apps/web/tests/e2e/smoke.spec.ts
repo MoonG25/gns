@@ -1,4 +1,19 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+async function seedActiveSession(page: Page): Promise<void> {
+  await page.context().addCookies([
+    {
+      name: 'gns_session',
+      url: 'http://127.0.0.1:3000',
+      value: 'active',
+    },
+    {
+      name: 'gns_session',
+      url: 'http://localhost:3000',
+      value: 'active',
+    },
+  ]);
+}
 
 test('unauthenticated protected routes redirect to landing', async ({
   page,
@@ -67,18 +82,7 @@ test('failed auth demo reaches the failure state without a session', async ({
 test('authenticated sessions are redirected away from onboarding routes', async ({
   page,
 }) => {
-  await page.context().addCookies([
-    {
-      name: 'gns_session',
-      url: 'http://127.0.0.1:3000',
-      value: 'active',
-    },
-    {
-      name: 'gns_session',
-      url: 'http://localhost:3000',
-      value: 'active',
-    },
-  ]);
+  await seedActiveSession(page);
 
   await page.goto('/onboarding?provider=discord');
   await page.waitForURL('**/lobby', { timeout: 5000 });
@@ -224,4 +228,83 @@ test('ui showcase covers drawers, action sheet, segmented control, and toast sta
   await toastTrigger.click();
 
   await expect(page.getByText('Viewport aware toast')).toHaveCount(3);
+});
+
+test('authenticated demo supports the room creation to recap journey', async ({
+  page,
+}) => {
+  await seedActiveSession(page);
+  await page.goto('/lobby');
+
+  await page.getByRole('button', { name: /방 만들기/ }).click();
+  const createDialog = page.getByRole('dialog');
+  await expect(
+    createDialog.getByRole('heading', { name: '새 방 만들기' }),
+  ).toBeVisible();
+
+  await createDialog
+    .getByPlaceholder('발로 듀오 구해요 / 다이아 이상')
+    .fill('테스트 스쿼드');
+  await createDialog.getByRole('button', { name: /방 만들기/ }).click();
+
+  await page.waitForURL('**/room', { timeout: 5000 });
+  await expect(
+    page.getByRole('heading', { name: '발로 듀오 구해요 플5 이상' }),
+  ).toBeVisible();
+
+  await page
+    .getByPlaceholder('메시지를 입력하세요... (Enter로 전송)')
+    .fill('테스트 메시지');
+  await page.getByRole('button', { name: '전송' }).click();
+  await expect(page.getByText('테스트 메시지')).toBeVisible();
+
+  await page.getByRole('link', { name: '링크' }).click();
+  await page.waitForURL('**/invite/A3K7QM', { timeout: 5000 });
+  await expect(
+    page.getByRole('heading', { name: '방에 초대받았어요' }),
+  ).toBeVisible();
+
+  await page.getByRole('link', { name: /방 입장하기/ }).click();
+  await page.waitForURL('**/room', { timeout: 5000 });
+
+  await page.getByRole('button', { name: '방 종료' }).click();
+  const closeDialog = page.getByRole('dialog');
+  await expect(
+    closeDialog.getByRole('heading', {
+      name: '방을 종료하시겠어요?',
+    }),
+  ).toBeVisible();
+  await closeDialog.getByRole('button', { name: '방 종료' }).click();
+
+  await page.waitForURL('**/room/recap', { timeout: 5000 });
+  await expect(
+    page.getByRole('heading', { name: '잘 만났어요' }),
+  ).toBeVisible();
+});
+
+test('core demo pages do not introduce horizontal overflow', async ({
+  page,
+}) => {
+  await seedActiveSession(page);
+
+  const pages = [
+    { path: '/lobby', text: 'Welcome back, NovaHost' },
+    { path: '/room', text: '발로 듀오 구해요 플5 이상' },
+    { path: '/invite/A3K7QM', text: '방에 초대받았어요' },
+    { path: '/room/recap', text: '잘 만났어요' },
+  ];
+
+  for (const item of pages) {
+    await page.goto(item.path);
+    await expect(page.getByText(item.text)).toBeVisible();
+
+    const hasHorizontalOverflow = await page.evaluate(
+      () =>
+        document.body.scrollWidth > document.documentElement.clientWidth + 1,
+    );
+
+    expect(hasHorizontalOverflow, `${item.path} should fit the viewport`).toBe(
+      false,
+    );
+  }
 });
