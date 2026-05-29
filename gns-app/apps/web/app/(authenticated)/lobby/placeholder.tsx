@@ -509,6 +509,263 @@ function RoomCard({ room }: { room: LobbyRoom }) {
   );
 }
 
+function roomMatchesQuery(room: LobbyRoom, query: string): boolean {
+  const normalizedQuery = query.trim().toLowerCase();
+
+  if (!normalizedQuery) {
+    return true;
+  }
+
+  const game = GAMES[room.game];
+  return [
+    room.title,
+    room.desc,
+    room.game,
+    game.name,
+    game.pub,
+    ...room.members,
+  ].some((value) => value.toLowerCase().includes(normalizedQuery));
+}
+
+function MobileSearchSheet({
+  onClose,
+  onQueryChange,
+  open,
+  query,
+  rooms,
+}: {
+  onClose: () => void;
+  onQueryChange: (query: string) => void;
+  open: boolean;
+  query: string;
+  rooms: LobbyRoom[];
+}) {
+  const results = rooms.filter((room) => roomMatchesQuery(room, query));
+
+  return (
+    <Sheet
+      onClose={onClose}
+      open={open}
+      snapPoints={['100dvh']}
+      title="로비 검색"
+    >
+      <div className="flex min-h-[70dvh] flex-col gap-4">
+        <div className="flex min-h-12 items-center gap-2 border border-line-2 bg-paper-hi px-3">
+          <span className="text-ink-3">⌕</span>
+          <input
+            autoFocus
+            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-3"
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder="방 제목 · 게임 · 멤버 검색"
+            value={query}
+          />
+          {query ? (
+            <button
+              className="border-0 bg-transparent text-sm text-ink-3"
+              onClick={() => onQueryChange('')}
+              type="button"
+            >
+              ×
+            </button>
+          ) : null}
+        </div>
+
+        <div className="mono flex items-center justify-between text-[10px] tracking-[0.1em] text-ink-3">
+          <span>{results.length} ROOMS</span>
+          <span>SEARCH · MOBILE FULLSCREEN</span>
+        </div>
+
+        <div className="grid gap-2">
+          {results.slice(0, 6).map((room) => (
+            <Link
+              className="surface-hi flex min-h-16 items-center gap-3 p-3"
+              href="/room"
+              key={room.id}
+            >
+              <GameCover game={room.game} height={42} width={42} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-semibold">
+                  {room.title}
+                </div>
+                <div className="mono mt-1 text-[10px] text-ink-3">
+                  {room.game} · {room.members.length}/{room.max} ·{' '}
+                  {Math.floor(room.recruitLeft)}분 남음
+                </div>
+              </div>
+              <span className="text-ink-3">→</span>
+            </Link>
+          ))}
+        </div>
+
+        {results.length === 0 ? (
+          <div className="surface grid min-h-[220px] place-items-center p-6 text-center">
+            <div>
+              <div className="mono caps mb-2 text-[10px] tracking-[0.16em] text-ink-3">
+                NO MATCH
+              </div>
+              <p className="text-sm font-semibold">검색 결과가 없어요</p>
+              <p className="mt-2 text-xs leading-5 text-ink-3">
+                다른 게임명이나 방 제목으로 다시 찾아보세요.
+              </p>
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </Sheet>
+  );
+}
+
+function MobileFilterSheet({
+  filter,
+  onClose,
+  open,
+  setFilter,
+}: {
+  filter: LobbyFilter;
+  onClose: () => void;
+  open: boolean;
+  setFilter: (filter: LobbyFilter) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const results = searchGames(query).filter((game) => game.active);
+
+  return (
+    <Sheet
+      onClose={onClose}
+      open={open}
+      snapPoints={['88vh']}
+      title="필터 더 보기"
+    >
+      <div className="flex flex-col gap-5">
+        <section>
+          <div className="mono caps mb-2 text-[10px] tracking-[0.14em] text-ink-3">
+            정렬
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              ['new', '최신순', '새로 열린 방 먼저'],
+              ['soon', '마감임박순', '모집 종료가 가까운 방 먼저'],
+            ].map(([value, label, desc]) => (
+              <button
+                className={[
+                  'min-h-16 border p-3 text-left',
+                  filter.sort === value
+                    ? 'border-ink bg-ink text-paper'
+                    : 'border-line-2 bg-paper-hi text-ink',
+                ].join(' ')}
+                key={value}
+                onClick={() =>
+                  setFilter({ ...filter, sort: value as LobbyFilter['sort'] })
+                }
+                type="button"
+              >
+                <div className="text-sm font-semibold">{label}</div>
+                <div className="mono mt-1 text-[9px] opacity-60">{desc}</div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <div className="mono caps mb-2 text-[10px] tracking-[0.14em] text-ink-3">
+            상태
+          </div>
+          <button
+            className={[
+              'flex min-h-12 w-full items-center justify-between border px-3 text-sm font-semibold',
+              filter.available
+                ? 'border-ink bg-ink text-paper'
+                : 'border-line-2 bg-paper-hi text-ink',
+            ].join(' ')}
+            onClick={() =>
+              setFilter({ ...filter, available: !filter.available })
+            }
+            type="button"
+          >
+            빈자리만 보기
+            <span className="mono text-[10px] opacity-60">
+              {filter.available ? 'ON' : 'OFF'}
+            </span>
+          </button>
+        </section>
+
+        <section>
+          <div className="mono caps mb-2 text-[10px] tracking-[0.14em] text-ink-3">
+            게임
+          </div>
+          <div className="mb-2 flex min-h-11 items-center gap-2 border border-line-2 bg-paper-hi px-3">
+            <span className="text-ink-3">⌕</span>
+            <input
+              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-3"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="게임 검색"
+              value={query}
+            />
+          </div>
+          <div className="grid max-h-[300px] gap-1 overflow-auto">
+            <button
+              className={[
+                'flex min-h-11 items-center gap-3 border px-3 text-left',
+                filter.game === 'ALL'
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-line-2 bg-paper-hi text-ink',
+              ].join(' ')}
+              onClick={() => setFilter({ ...filter, game: 'ALL' })}
+              type="button"
+            >
+              <span className="mono w-10 text-[10px] opacity-60">ALL</span>
+              <span className="text-sm font-semibold">전체 게임</span>
+            </button>
+            {results.map((game) => {
+              const code = game.code as keyof typeof GAMES;
+
+              return (
+                <button
+                  className={[
+                    'flex min-h-11 items-center gap-3 border px-3 text-left',
+                    filter.game === code
+                      ? 'border-ink bg-ink text-paper'
+                      : 'border-line-2 bg-paper-hi text-ink',
+                  ].join(' ')}
+                  key={game.code}
+                  onClick={() => setFilter({ ...filter, game: code })}
+                  type="button"
+                >
+                  <span className="mono w-10 text-[10px] opacity-60">
+                    {game.code}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                    {game.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="grid grid-cols-2 gap-2 border-t border-line-2 pt-4">
+          <button
+            className="gns-btn ghost justify-center"
+            onClick={() =>
+              setFilter({ available: false, game: 'ALL', sort: 'new' })
+            }
+            type="button"
+          >
+            초기화
+          </button>
+          <button
+            className="gns-btn primary justify-center"
+            onClick={onClose}
+            type="button"
+          >
+            적용하기
+          </button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
 function FilterPopover({
   filter,
   onClose,
@@ -787,6 +1044,23 @@ function VisibilityCard({
 }
 
 function useIsMobileCreateRoomViewport(): boolean {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    function updateViewport(): void {
+      setIsMobile(window.innerWidth < 768);
+    }
+
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+
+    return () => window.removeEventListener('resize', updateViewport);
+  }, []);
+
+  return isMobile;
+}
+
+function useIsMobileLobbyViewport(): boolean {
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
@@ -1398,16 +1672,24 @@ export function LobbyPlaceholder({
   session,
 }: LobbyPlaceholderProps) {
   const router = useRouter();
+  const isMobile = useIsMobileLobbyViewport();
   const [filter, setFilter] = useState<LobbyFilter>({
     available: false,
     game: 'ALL',
     sort: 'new',
   });
   const [filterOpen, setFilterOpen] = useState(false);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [createRoomOpen, setCreateRoomOpen] = useState(false);
 
   const filteredRooms = useMemo(() => {
     let rooms = ROOMS;
+
+    if (searchQuery.trim()) {
+      rooms = rooms.filter((room) => roomMatchesQuery(room, searchQuery));
+    }
 
     if (filter.game !== 'ALL') {
       rooms = rooms.filter((room) => room.game === filter.game);
@@ -1422,13 +1704,15 @@ export function LobbyPlaceholder({
     }
 
     return [...rooms].sort((a, b) => b.recruitLeft - a.recruitLeft);
-  }, [filter]);
+  }, [filter, searchQuery]);
 
   const activeFilterCount =
     (filter.game !== 'ALL' ? 1 : 0) +
     (filter.available ? 1 : 0) +
-    (filter.sort !== 'new' ? 1 : 0);
+    (filter.sort !== 'new' ? 1 : 0) +
+    (searchQuery.trim() ? 1 : 0);
   const filterLabel = filter.game === 'ALL' ? '필터' : `필터 · ${filter.game}`;
+  const searchLabel = searchQuery.trim() ? searchQuery.trim() : '검색';
 
   return (
     <div className="mx-auto max-w-[1320px] px-7 pb-[60px]">
@@ -1447,7 +1731,7 @@ export function LobbyPlaceholder({
           </span>
         </div>
         <button
-          className="gns-btn ghost lg relative justify-center"
+          className="gns-btn ghost lg relative hidden justify-center md:inline-flex"
           onClick={() => setFilterOpen((currentValue) => !currentValue)}
           type="button"
         >
@@ -1480,6 +1764,103 @@ export function LobbyPlaceholder({
         </button>
       </div>
 
+      <div className="border-b border-line-2 py-3 md:hidden">
+        <button
+          className="surface-hi mb-2 flex min-h-11 w-full items-center gap-2 px-3 text-left"
+          onClick={() => setMobileSearchOpen(true)}
+          type="button"
+        >
+          <span className="text-ink-3">⌕</span>
+          <span
+            className={[
+              'min-w-0 flex-1 truncate text-sm',
+              searchQuery.trim() ? 'font-semibold text-ink' : 'text-ink-3',
+            ].join(' ')}
+          >
+            {searchQuery.trim() || '방 제목 · 게임 · 멤버 검색'}
+          </span>
+          {searchQuery.trim() ? (
+            <span className="mono text-[10px] text-accent">ACTIVE</span>
+          ) : null}
+        </button>
+
+        <div className="-mx-page flex gap-1.5 overflow-x-auto px-page pb-1">
+          <button
+            className={[
+              'chip shrink-0',
+              filter.game === 'ALL'
+                ? 'border-ink bg-ink text-paper'
+                : 'border-line-2 bg-paper-hi text-ink',
+            ].join(' ')}
+            onClick={() => setFilter({ ...filter, game: 'ALL' })}
+            type="button"
+          >
+            전체
+          </button>
+          <button
+            className={[
+              'chip shrink-0',
+              filter.available
+                ? 'border-ink bg-ink text-paper'
+                : 'border-line-2 bg-paper-hi text-ink',
+            ].join(' ')}
+            onClick={() =>
+              setFilter({ ...filter, available: !filter.available })
+            }
+            type="button"
+          >
+            빈자리만
+          </button>
+          <button
+            className={[
+              'chip shrink-0',
+              filter.sort === 'soon'
+                ? 'border-ink bg-ink text-paper'
+                : 'border-line-2 bg-paper-hi text-ink',
+            ].join(' ')}
+            onClick={() =>
+              setFilter({
+                ...filter,
+                sort: filter.sort === 'soon' ? 'new' : 'soon',
+              })
+            }
+            type="button"
+          >
+            마감임박
+          </button>
+          {filter.game !== 'ALL' ? (
+            <button
+              className="chip shrink-0 border-accent bg-[color-mix(in_srgb,var(--accent)_12%,var(--paper))] text-accent"
+              onClick={() => setFilter({ ...filter, game: 'ALL' })}
+              type="button"
+            >
+              {filter.game} ×
+            </button>
+          ) : null}
+          {searchQuery.trim() ? (
+            <button
+              className="chip shrink-0 border-accent bg-[color-mix(in_srgb,var(--accent)_12%,var(--paper))] text-accent"
+              onClick={() => setSearchQuery('')}
+              type="button"
+            >
+              {searchLabel} ×
+            </button>
+          ) : null}
+          <button
+            className="chip shrink-0 border-line-2 bg-paper-hi text-ink"
+            onClick={() => setMobileFilterOpen(true)}
+            type="button"
+          >
+            더 보기
+            {activeFilterCount > 0 ? (
+              <span className="mono ml-1 text-[10px] text-accent">
+                {activeFilterCount}
+              </span>
+            ) : null}
+          </button>
+        </div>
+      </div>
+
       <div className="mono flex flex-wrap items-center gap-2.5 px-0 py-[8px] pb-[22px] text-[11px] tracking-[0.04em] text-ink-3">
         <span>{filteredRooms.length} ROOMS</span>
         <span>·</span>
@@ -1496,12 +1877,19 @@ export function LobbyPlaceholder({
             <span className="text-ink-2">{filter.game}</span>
           </>
         ) : null}
+        {searchQuery.trim() ? (
+          <>
+            <span>·</span>
+            <span className="text-ink-2">SEARCH: {searchQuery.trim()}</span>
+          </>
+        ) : null}
         {activeFilterCount > 0 ? (
           <button
             className="ml-2 border-0 bg-transparent text-[11px] text-accent"
-            onClick={() =>
-              setFilter({ available: false, game: 'ALL', sort: 'new' })
-            }
+            onClick={() => {
+              setFilter({ available: false, game: 'ALL', sort: 'new' });
+              setSearchQuery('');
+            }}
             type="button"
           >
             ↺ 초기화
@@ -1542,6 +1930,19 @@ export function LobbyPlaceholder({
         onClose={() => setFilterOpen(false)}
         open={filterOpen}
         setFilter={setFilter}
+      />
+      <MobileFilterSheet
+        filter={filter}
+        onClose={() => setMobileFilterOpen(false)}
+        open={isMobile && mobileFilterOpen}
+        setFilter={setFilter}
+      />
+      <MobileSearchSheet
+        onClose={() => setMobileSearchOpen(false)}
+        onQueryChange={setSearchQuery}
+        open={isMobile && mobileSearchOpen}
+        query={searchQuery}
+        rooms={ROOMS}
       />
       <CreateRoomModal
         onClose={() => setCreateRoomOpen(false)}

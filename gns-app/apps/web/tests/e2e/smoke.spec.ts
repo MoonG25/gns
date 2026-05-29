@@ -373,6 +373,37 @@ test('create room asks before discarding a dirty draft', async ({
   ).not.toBeVisible();
 });
 
+test('mobile lobby exposes handoff search and filter sheets', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'mobile-only lobby contract');
+
+  await seedActiveSession(page);
+  await page.goto('/lobby');
+
+  await page.getByText('방 제목 · 게임 · 멤버 검색').click();
+  const searchSheet = page.getByRole('dialog', { name: '로비 검색' });
+  await expect(searchSheet).toBeVisible();
+
+  await searchSheet
+    .getByPlaceholder('방 제목 · 게임 · 멤버 검색')
+    .fill('에이펙스');
+  await expect(searchSheet.getByText('에이펙스 트리오 다이아')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Close sheet' }).click();
+  await expect(page.getByText('SEARCH: 에이펙스')).toBeVisible();
+
+  await page.getByRole('button', { name: /더 보기/ }).click();
+  const filterSheet = page.getByRole('dialog', { name: '필터 더 보기' });
+  await expect(filterSheet).toBeVisible();
+
+  await filterSheet.getByRole('button', { name: /빈자리만 보기/ }).click();
+  await filterSheet.getByRole('button', { name: '적용하기' }).click();
+
+  await expect(page.getByText('빈자리만').first()).toBeVisible();
+  await expect(page.getByText('SEARCH: 에이펙스')).toBeVisible();
+});
+
 test('authenticated shell exposes the mobile menu and notification drawers', async ({
   page,
 }, testInfo) => {
