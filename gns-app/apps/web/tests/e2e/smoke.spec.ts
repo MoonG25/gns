@@ -353,6 +353,38 @@ test('authenticated shell exposes the mobile menu and notification drawers', asy
   ).toBeVisible();
 });
 
+test('authenticated profile exposes the handoff tab breadth', async ({
+  page,
+}) => {
+  await seedActiveSession(page);
+  await page.goto('/profile');
+
+  await expect(page.getByRole('heading', { name: '내 프로필' })).toBeVisible();
+  await expect(page.getByText('신뢰 상태 양호')).toBeVisible();
+
+  await page.getByRole('button', { name: /계정 \/ 로그인/ }).click();
+  await expect(page.getByText('활성 세션')).toBeVisible();
+  await expect(page.getByText('동의 내역')).toBeVisible();
+
+  await page.getByRole('button', { name: /알림/ }).click();
+  await expect(page.getByText('방 이벤트')).toBeVisible();
+  await expect(page.getByText('안전 / 운영')).toBeVisible();
+
+  await page.getByRole('button', { name: /차단 관리/ }).click();
+  await expect(page.getByText('차단 해제')).toHaveCount(3);
+
+  await page.getByRole('button', { name: /신고 내역/ }).click();
+  await expect(page.getByText('나에 대한 신고 · 익명 요약')).toBeVisible();
+
+  await page.getByRole('button', { name: /활동 내역/ }).click();
+  await expect(page.getByText('VALORANT · 5/5 · 42분 체류')).toBeVisible();
+  await expect(page.getByText('OP_PRO · 광고성 메시지')).toBeVisible();
+
+  await page.getByRole('button', { name: /약관 · 도움말/ }).click();
+  await expect(page.getByText('빠른 지원 채널')).toBeVisible();
+  await expect(page.getByText('신고 결과는 어디서 확인하나요?')).toBeVisible();
+});
+
 test('core demo pages do not introduce horizontal overflow', async ({
   page,
 }) => {
