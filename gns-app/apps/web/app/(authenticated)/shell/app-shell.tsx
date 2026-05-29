@@ -30,7 +30,11 @@ const NOTIFICATIONS = [
   '신고 처리 상태가 업데이트되었습니다.',
 ];
 
-const SUPPORT_ITEMS = ['공지', '1:1 문의', '정책'];
+const SUPPORT_ITEMS = [
+  { href: '/announcements', label: '공지', meta: 'LIVE' },
+  { href: '/support', label: '1:1 문의', meta: '6H' },
+  { href: '/policy/community', label: '정책', meta: 'v1.0' },
+];
 
 function Logo() {
   return (
@@ -421,14 +425,14 @@ export function AppShell({ children, session }: AppShellProps) {
 
           <div className="grid gap-1.5">
             {SUPPORT_ITEMS.map((item) => (
-              <button
+              <Link
                 className="flex min-h-11 items-center justify-between border border-line-2 bg-paper-hi px-3 text-left text-sm font-medium text-ink"
-                key={item}
-                type="button"
+                href={item.href}
+                key={item.href}
               >
-                {item}
-                <span className="mono text-[10px] text-ink-3">SOON</span>
-              </button>
+                {item.label}
+                <span className="mono text-[10px] text-ink-3">{item.meta}</span>
+              </Link>
             ))}
           </div>
 

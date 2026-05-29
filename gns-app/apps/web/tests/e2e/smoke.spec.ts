@@ -385,6 +385,51 @@ test('authenticated profile exposes the handoff tab breadth', async ({
   await expect(page.getByText('신고 결과는 어디서 확인하나요?')).toBeVisible();
 });
 
+test('authenticated supporting routes render handoff surfaces', async ({
+  page,
+}) => {
+  await seedActiveSession(page);
+
+  await page.goto('/announcements');
+  await expect(page.getByRole('heading', { name: '공지사항' })).toBeVisible();
+  await expect(page.getByText('매칭 알고리즘 v2 적용 예고')).toBeVisible();
+
+  await page.goto('/announcements/A-0091');
+  await expect(page.getByText('달라지는 점')).toBeVisible();
+
+  await page.goto('/support');
+  await expect(
+    page.getByRole('heading', { name: '어떻게 도와드릴까요?' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /02/ })).toBeVisible();
+
+  await page.goto('/policy/terms');
+  await expect(page.getByRole('heading', { name: '이용약관' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '서비스의 제공 및 변경' }),
+  ).toBeVisible();
+
+  await page.goto('/policy/privacy');
+  await expect(
+    page.getByRole('heading', { name: '개인정보 처리방침' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '개인정보 보호 책임자' }),
+  ).toBeVisible();
+
+  await page.goto('/policy/community');
+  await expect(page.getByRole('heading', { name: '운영정책' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '제재 단계' })).toBeVisible();
+
+  await page.goto('/policy/youth');
+  await expect(
+    page.getByRole('heading', { name: '청소년 보호 정책' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '청소년 보호 책임자' }),
+  ).toBeVisible();
+});
+
 test('core demo pages do not introduce horizontal overflow', async ({
   page,
 }) => {
@@ -419,6 +464,13 @@ test('core demo pages do not introduce horizontal overflow', async ({
     { path: '/room/recap', text: '잘 만났어요' },
     { path: '/profile', text: '76561198xxxxxxxxx' },
     { path: '/friends', text: '같이 할 사람을' },
+    { path: '/announcements', text: '공지사항' },
+    { path: '/announcements/A-0091', text: '달라지는 점' },
+    { path: '/support', text: '어떻게 도와드릴까요?' },
+    { path: '/policy/terms', text: '이용약관' },
+    { path: '/policy/privacy', text: '개인정보 처리방침' },
+    { path: '/policy/community', text: '신고와 제재의 근거' },
+    { path: '/policy/youth', text: '청소년 보호 정책' },
   ];
 
   for (const item of authenticatedPages) {

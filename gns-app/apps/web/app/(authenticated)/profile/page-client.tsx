@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 
 import type { AppSession, ProfileExperience } from '@gns/types';
@@ -163,11 +164,11 @@ const FAQS = [
 ];
 
 const HELP_CARDS = [
-  ['01', '자주 묻는 질문', `${FAQS.length}개 항목`, '즉시 확인'],
-  ['02', '문의 보내기', '평균 응답 6시간', '계정 · 버그 · 제재'],
-  ['03', '운영 공지', '최근 7일 · 4건', '점검 · 정책 변경'],
-  ['04', '운영정책', '신고 · 제재 기준', '커뮤니티 안전'],
-];
+  ['01', '자주 묻는 질문', `${FAQS.length}개 항목`, '즉시 확인', '#faq'],
+  ['02', '문의 보내기', '평균 응답 6시간', '계정 · 버그 · 제재', '/support'],
+  ['03', '운영 공지', '최근 7일 · 4건', '점검 · 정책 변경', '/announcements'],
+  ['04', '운영정책', '신고 · 제재 기준', '커뮤니티 안전', '/policy/community'],
+] as const;
 
 function SectionTitle({
   ix,
@@ -842,12 +843,8 @@ export function ProfilePageClient({
           <div>
             <SectionTitle ix="07" title="약관 · 도움말" />
             <div className="mb-4 grid gap-3 md:grid-cols-4">
-              {HELP_CARDS.map(([ix, title, sub, meta]) => (
-                <button
-                  className="surface-hi p-4 text-left"
-                  key={ix}
-                  type="button"
-                >
+              {HELP_CARDS.map(([ix, title, sub, meta, href]) => (
+                <Link className="surface-hi p-4 text-left" href={href} key={ix}>
                   <div className="mono caps text-[9px] tracking-[0.14em] text-ink-3">
                     {ix} {'//'}
                   </div>
@@ -856,11 +853,11 @@ export function ProfilePageClient({
                   <div className="mono mt-3 text-[9px] text-accent">
                     {meta} →
                   </div>
-                </button>
+                </Link>
               ))}
             </div>
 
-            <section className="surface mb-4 p-5">
+            <section className="surface mb-4 p-5" id="faq">
               <div className="mono caps mb-2 text-[11px] tracking-[0.14em]">
                 자주 묻는 질문
               </div>
@@ -896,12 +893,12 @@ export function ProfilePageClient({
                   <div className="surface-hi p-4" key={title}>
                     <p className="text-sm font-semibold">{title}</p>
                     <p className="mt-1 text-xs leading-5 text-ink-3">{sub}</p>
-                    <button
+                    <Link
                       className="gns-btn ghost mt-4 w-full justify-center"
-                      type="button"
+                      href="/support"
                     >
                       문의 시작
-                    </button>
+                    </Link>
                   </div>
                 ))}
               </div>
