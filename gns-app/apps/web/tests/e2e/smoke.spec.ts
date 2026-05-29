@@ -293,6 +293,31 @@ test('authenticated demo supports the room creation to recap journey', async ({
   ).toBeVisible();
 });
 
+test('authenticated shell exposes the mobile menu and notification drawers', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'mobile-only shell contract');
+
+  await seedActiveSession(page);
+  await page.goto('/lobby');
+
+  await page.getByRole('button', { name: 'Open mobile menu' }).click();
+  const menuDrawer = page.getByRole('dialog', { name: 'GNS 메뉴' });
+  await expect(menuDrawer).toBeVisible();
+  await expect(menuDrawer.getByText('PROFILE')).toBeVisible();
+  await expect(menuDrawer.getByText('CODE ENTRY')).toBeVisible();
+  await expect(menuDrawer.getByRole('link', { name: /01 로비/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menuDrawer).not.toBeVisible();
+
+  await page.getByRole('button', { name: 'Open mobile notifications' }).click();
+  const notificationDrawer = page.getByRole('dialog', { name: '알림' });
+  await expect(notificationDrawer).toBeVisible();
+  await expect(
+    notificationDrawer.getByText('팀 초대가 도착했습니다.'),
+  ).toBeVisible();
+});
+
 test('core demo pages do not introduce horizontal overflow', async ({
   page,
 }) => {
