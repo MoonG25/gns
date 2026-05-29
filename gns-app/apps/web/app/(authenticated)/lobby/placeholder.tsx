@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { AppSession, LobbyExperience } from '@gns/types';
+import { Sheet } from '@gns/ui';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 type LobbyPlaceholderProps = {
@@ -785,6 +786,23 @@ function VisibilityCard({
   );
 }
 
+function useIsMobileCreateRoomViewport(): boolean {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    function updateViewport(): void {
+      setIsMobile(window.innerWidth < 768);
+    }
+
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+
+    return () => window.removeEventListener('resize', updateViewport);
+  }, []);
+
+  return isMobile;
+}
+
 function CreateRoomModal({
   onClose,
   onCreate,
@@ -794,6 +812,7 @@ function CreateRoomModal({
   onCreate: (payload: CreateRoomPayload) => void;
   open: boolean;
 }) {
+  const isMobile = useIsMobileCreateRoomViewport();
   const [title, setTitle] = useState('');
   const [game, setGame] = useState<keyof typeof GAMES>('VAL');
   const [max, setMax] = useState(5);
@@ -802,6 +821,14 @@ function CreateRoomModal({
   const [gameOpen, setGameOpen] = useState(false);
   const [gameQuery, setGameQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [mobileStep, setMobileStep] = useState(0);
+
+  useEffect(() => {
+    if (open) {
+      setMobileStep(0);
+      setError(null);
+    }
+  }, [open]);
 
   if (!open) {
     return null;
@@ -836,6 +863,296 @@ function CreateRoomModal({
     });
   }
 
+  function goToDetails(): void {
+    if (!title.trim()) {
+      setError('방 제목을 입력해주세요');
+      return;
+    }
+
+    setError(null);
+    setMobileStep(2);
+  }
+
+  const progressPct = ((mobileStep + 1) / 3) * 100;
+
+  const gameField = (
+    <div>
+      <FieldLabel required>
+        게임 선택{' '}
+        <span className="text-[10px] font-normal text-warn">
+          · 생성 후 변경 불가
+        </span>
+      </FieldLabel>
+      <button
+        className="surface-hi flex w-full items-center gap-3 p-2.5 text-left"
+        onClick={() => setGameOpen((currentValue) => !currentValue)}
+        type="button"
+      >
+        <GameCover game={game} height={40} width={40} />
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[13px] font-semibold">
+            {selectedGame.name}
+          </div>
+          <div className="mono text-[10px] text-ink-3">
+            STEAM · {selectedGame.pub}
+          </div>
+        </div>
+        <span className="text-ink-3">{gameOpen ? '▲' : '⌕'}</span>
+      </button>
+
+      {gameOpen || isMobile ? (
+        <div className="surface mt-1 overflow-hidden">
+          <div className="flex items-center gap-2 border-b border-line-2 px-2.5 py-2">
+            <span className="text-ink-3">⌕</span>
+            <input
+              autoFocus={isMobile}
+              className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-3 md:text-xs"
+              onChange={(event) => setGameQuery(event.target.value)}
+              placeholder="Steam 게임 검색 · 158K+"
+              value={gameQuery}
+            />
+            {gameQuery ? (
+              <button
+                className="border-0 bg-transparent text-sm text-ink-3"
+                onClick={() => setGameQuery('')}
+                type="button"
+              >
+                ×
+              </button>
+            ) : null}
+          </div>
+          <div
+            className={
+              isMobile
+                ? 'max-h-[320px] overflow-auto'
+                : 'max-h-[220px] overflow-auto'
+            }
+          >
+            {gameResults.map((candidate) => {
+              const selected = game === candidate.code;
+
+              return (
+                <button
+                  className={[
+                    'flex w-full items-center gap-2.5 border-b border-line-3 px-2.5 py-2 text-left',
+                    isMobile ? 'min-h-11' : '',
+                    selected ? 'bg-ink text-paper' : 'bg-transparent',
+                  ].join(' ')}
+                  key={candidate.code}
+                  onClick={() => {
+                    setGame(candidate.code);
+                    setGameOpen(false);
+                    setGameQuery('');
+                  }}
+                  type="button"
+                >
+                  <GameCover game={candidate.code} height={28} width={28} />
+                  <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                    {candidate.name}
+                  </span>
+                  <span className="mono caps text-[9px] tracking-[0.1em] opacity-60">
+                    {candidate.code}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="bg-paper-2 px-2.5 py-1.5">
+            <span className="mono text-[9px] tracking-[0.06em] text-ink-3">
+              {gameQuery
+                ? `${gameResults.length} 매칭`
+                : '인기 게임 · 더 찾으려면 입력하세요'}{' '}
+              · Steam 158,420개 게임 중
+            </span>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+
+  const titleCapacityFields = (
+    <>
+      <div>
+        <FieldLabel>방 제목</FieldLabel>
+        <input
+          className="min-h-[44px] w-full border border-line-2 bg-paper-hi px-3 text-base outline-none placeholder:text-ink-3 focus:border-ink md:min-h-[42px] md:text-sm"
+          maxLength={30}
+          onChange={(event) => {
+            setTitle(event.target.value);
+            setError(null);
+          }}
+          placeholder="발로 듀오 구해요 / 다이아 이상"
+          value={title}
+        />
+        <FieldHint right={`${title.length}/30`}>
+          방 안에 들어오기 전 가장 먼저 보이는 정보예요.
+        </FieldHint>
+      </div>
+
+      <div>
+        <FieldLabel required>인원 (2 ~ 16)</FieldLabel>
+        <div className="grid grid-cols-4 gap-1 md:grid-cols-8">
+          {[2, 3, 4, 5, 6, 8, 10, 16].map((value) => (
+            <button
+              className={[
+                'min-h-11 border px-2 py-2 text-xs font-semibold md:min-h-0',
+                max === value
+                  ? 'border-ink bg-ink text-paper'
+                  : 'border-line-2 bg-paper-hi text-ink',
+              ].join(' ')}
+              key={value}
+              onClick={() => setMax(value)}
+              type="button"
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+
+  const descriptionVisibilityFields = (
+    <>
+      <div>
+        <FieldLabel required>공개 범위</FieldLabel>
+        <div className="grid gap-2 md:grid-cols-2">
+          <VisibilityCard
+            active={visibility === 'public'}
+            desc="로비에서 누구나 검색해서 입장"
+            icon="🌐"
+            onClick={() => setVisibility('public')}
+            title="공개방"
+          />
+          <VisibilityCard
+            active={visibility === 'private'}
+            desc="6자리 코드 / 링크로만 입장"
+            icon="🔒"
+            onClick={() => setVisibility('private')}
+            title="비공개방"
+          />
+        </div>
+      </div>
+
+      <div>
+        <FieldLabel>
+          설명 <span className="text-[10px] text-ink-3">(선택)</span>
+        </FieldLabel>
+        <textarea
+          className="min-h-[112px] w-full resize-none border border-line-2 bg-paper-hi px-3 py-2 text-base outline-none placeholder:text-ink-3 focus:border-ink md:min-h-[92px] md:text-sm"
+          maxLength={200}
+          onChange={(event) => setDesc(event.target.value)}
+          placeholder="모집 조건 / 음성 채널 / 분위기 등"
+          value={desc}
+        />
+        <FieldHint right={`${desc.length}/200`}>
+          방 안에 들어와야 볼 수 있는 안내문이에요.
+        </FieldHint>
+      </div>
+    </>
+  );
+
+  const errorMessage = error ? (
+    <div className="mono border border-danger bg-[color-mix(in_srgb,var(--danger)_8%,var(--paper))] px-3 py-2 text-[11px] tracking-[0.08em] text-danger">
+      {error}
+    </div>
+  ) : null;
+
+  if (isMobile) {
+    return (
+      <Sheet
+        onClose={onClose}
+        open={open}
+        snapPoints={['92vh']}
+        title="새 방 만들기"
+      >
+        <div className="flex flex-col gap-4">
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <span className="mono caps text-[10px] tracking-[0.16em] text-ink-3">
+                STEP {mobileStep + 1} / 3
+              </span>
+              <span className="mono text-[10px] text-ink-3">
+                {mobileStep === 0
+                  ? '게임'
+                  : mobileStep === 1
+                    ? '제목 · 인원'
+                    : '설명 · 공개'}
+              </span>
+            </div>
+            <div className="h-1 bg-paper-2">
+              <div
+                className="h-full bg-accent transition-all"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="min-h-[430px]">
+            {mobileStep === 0 ? gameField : null}
+            {mobileStep === 1 ? (
+              <div className="flex flex-col gap-4">
+                {titleCapacityFields}
+                {errorMessage}
+              </div>
+            ) : null}
+            {mobileStep === 2 ? (
+              <div className="flex flex-col gap-4">
+                {descriptionVisibilityFields}
+                {errorMessage}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="mono border-t border-line-2 pt-3 text-[10px] leading-5 tracking-[0.06em] text-ink-3">
+            모집 60:00 → 마감 → 방 24h 교신 · 방장 퇴장 → 즉시 폐쇄
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              className="gns-btn ghost min-h-11 justify-center"
+              onClick={() => {
+                if (mobileStep === 0) {
+                  onClose();
+                  return;
+                }
+
+                setMobileStep((currentStep) => currentStep - 1);
+              }}
+              type="button"
+            >
+              {mobileStep === 0 ? '취소' : '이전'}
+            </button>
+            {mobileStep < 2 ? (
+              <button
+                className="gns-btn primary min-h-11 justify-center"
+                onClick={() => {
+                  if (mobileStep === 0) {
+                    setMobileStep(1);
+                    return;
+                  }
+
+                  goToDetails();
+                }}
+                type="button"
+              >
+                다음 →
+              </button>
+            ) : (
+              <button
+                className="gns-btn primary min-h-11 justify-center"
+                onClick={submit}
+                type="button"
+              >
+                방 만들기 →
+              </button>
+            )}
+          </div>
+        </div>
+      </Sheet>
+    );
+  }
+
   return (
     <div
       className="fixed inset-0 z-[100] grid items-start justify-items-center overflow-y-auto bg-overlay p-4 py-5 backdrop-blur-md sm:place-items-center sm:p-5"
@@ -856,175 +1173,10 @@ function CreateRoomModal({
         />
 
         <div className="flex flex-col gap-4 p-6">
-          <div>
-            <FieldLabel>방 제목</FieldLabel>
-            <input
-              className="min-h-[42px] w-full border border-line-2 bg-paper-hi px-3 text-sm outline-none placeholder:text-ink-3 focus:border-ink"
-              maxLength={30}
-              onChange={(event) => {
-                setTitle(event.target.value);
-                setError(null);
-              }}
-              placeholder="발로 듀오 구해요 / 다이아 이상"
-              value={title}
-            />
-            <FieldHint right={`${title.length}/30`}>
-              방 안에 들어오기 전 가장 먼저 보이는 정보예요.
-            </FieldHint>
-          </div>
-
-          <div>
-            <FieldLabel required>
-              게임 선택{' '}
-              <span className="text-[10px] font-normal text-warn">
-                · 생성 후 변경 불가
-              </span>
-            </FieldLabel>
-            <button
-              className="surface-hi flex w-full items-center gap-3 p-2.5 text-left"
-              onClick={() => setGameOpen((currentValue) => !currentValue)}
-              type="button"
-            >
-              <GameCover game={game} height={40} width={40} />
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-[13px] font-semibold">
-                  {selectedGame.name}
-                </div>
-                <div className="mono text-[10px] text-ink-3">
-                  STEAM · {selectedGame.pub}
-                </div>
-              </div>
-              <span className="text-ink-3">{gameOpen ? '▲' : '⌕'}</span>
-            </button>
-
-            {gameOpen ? (
-              <div className="surface mt-1 overflow-hidden">
-                <div className="flex items-center gap-2 border-b border-line-2 px-2.5 py-2">
-                  <span className="text-ink-3">⌕</span>
-                  <input
-                    autoFocus
-                    className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-ink-3"
-                    onChange={(event) => setGameQuery(event.target.value)}
-                    placeholder="Steam 게임 검색 · 158K+"
-                    value={gameQuery}
-                  />
-                  {gameQuery ? (
-                    <button
-                      className="border-0 bg-transparent text-sm text-ink-3"
-                      onClick={() => setGameQuery('')}
-                      type="button"
-                    >
-                      ×
-                    </button>
-                  ) : null}
-                </div>
-                <div className="max-h-[220px] overflow-auto">
-                  {gameResults.map((candidate) => {
-                    const selected = game === candidate.code;
-
-                    return (
-                      <button
-                        className={[
-                          'flex w-full items-center gap-2.5 border-b border-line-3 px-2.5 py-2 text-left',
-                          selected ? 'bg-ink text-paper' : 'bg-transparent',
-                        ].join(' ')}
-                        key={candidate.code}
-                        onClick={() => {
-                          setGame(candidate.code);
-                          setGameOpen(false);
-                          setGameQuery('');
-                        }}
-                        type="button"
-                      >
-                        <GameCover
-                          game={candidate.code}
-                          height={28}
-                          width={28}
-                        />
-                        <span className="min-w-0 flex-1 truncate text-xs font-medium">
-                          {candidate.name}
-                        </span>
-                        <span className="mono caps text-[9px] tracking-[0.1em] opacity-60">
-                          {candidate.code}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="bg-paper-2 px-2.5 py-1.5">
-                  <span className="mono text-[9px] tracking-[0.06em] text-ink-3">
-                    {gameQuery
-                      ? `${gameResults.length} 매칭`
-                      : '인기 게임 · 더 찾으려면 입력하세요'}{' '}
-                    · Steam 158,420개 게임 중
-                  </span>
-                </div>
-              </div>
-            ) : null}
-          </div>
-
-          <div>
-            <FieldLabel required>인원 (2 ~ 16)</FieldLabel>
-            <div className="grid grid-cols-4 gap-1 md:grid-cols-8">
-              {[2, 3, 4, 5, 6, 8, 10, 16].map((value) => (
-                <button
-                  className={[
-                    'border px-2 py-2 text-xs font-semibold',
-                    max === value
-                      ? 'border-ink bg-ink text-paper'
-                      : 'border-line-2 bg-paper-hi text-ink',
-                  ].join(' ')}
-                  key={value}
-                  onClick={() => setMax(value)}
-                  type="button"
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <FieldLabel required>공개 범위</FieldLabel>
-            <div className="grid gap-2 md:grid-cols-2">
-              <VisibilityCard
-                active={visibility === 'public'}
-                desc="로비에서 누구나 검색해서 입장"
-                icon="🌐"
-                onClick={() => setVisibility('public')}
-                title="공개방"
-              />
-              <VisibilityCard
-                active={visibility === 'private'}
-                desc="6자리 코드 / 링크로만 입장"
-                icon="🔒"
-                onClick={() => setVisibility('private')}
-                title="비공개방"
-              />
-            </div>
-          </div>
-
-          <div>
-            <FieldLabel>
-              설명 <span className="text-[10px] text-ink-3">(선택)</span>
-            </FieldLabel>
-            <textarea
-              className="min-h-[92px] w-full resize-none border border-line-2 bg-paper-hi px-3 py-2 text-sm outline-none placeholder:text-ink-3 focus:border-ink"
-              maxLength={200}
-              onChange={(event) => setDesc(event.target.value)}
-              placeholder="모집 조건 / 음성 채널 / 분위기 등"
-              value={desc}
-            />
-            <FieldHint right={`${desc.length}/200`}>
-              방 안에 들어와야 볼 수 있는 안내문이에요.
-            </FieldHint>
-          </div>
-
-          {error ? (
-            <div className="mono border border-danger bg-[color-mix(in_srgb,var(--danger)_8%,var(--paper))] px-3 py-2 text-[11px] tracking-[0.08em] text-danger">
-              {error}
-            </div>
-          ) : null}
+          {titleCapacityFields}
+          {gameField}
+          {descriptionVisibilityFields}
+          {errorMessage}
         </div>
 
         <div className="flex flex-col gap-3 border-t border-line-2 px-6 py-4 sm:flex-row sm:items-center">

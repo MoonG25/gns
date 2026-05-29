@@ -243,7 +243,7 @@ test('ui showcase covers drawers, action sheet, segmented control, and toast sta
 
 test('authenticated demo supports the room creation to recap journey', async ({
   page,
-}) => {
+}, testInfo) => {
   await seedActiveSession(page);
   await page.goto('/lobby');
 
@@ -253,9 +253,21 @@ test('authenticated demo supports the room creation to recap journey', async ({
     createDialog.getByRole('heading', { name: '새 방 만들기' }),
   ).toBeVisible();
 
+  if (testInfo.project.name === 'mobile') {
+    await expect(createDialog.getByText('STEP 1 / 3')).toBeVisible();
+    await createDialog.getByRole('button', { name: '다음 →' }).click();
+    await expect(createDialog.getByText('STEP 2 / 3')).toBeVisible();
+  }
+
   await createDialog
     .getByPlaceholder('발로 듀오 구해요 / 다이아 이상')
     .fill('테스트 스쿼드');
+
+  if (testInfo.project.name === 'mobile') {
+    await createDialog.getByRole('button', { name: '다음 →' }).click();
+    await expect(createDialog.getByText('STEP 3 / 3')).toBeVisible();
+  }
+
   await createDialog.getByRole('button', { name: /방 만들기/ }).click();
 
   await page.waitForURL('**/room', { timeout: 5000 });
