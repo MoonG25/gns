@@ -289,6 +289,14 @@ test('authenticated demo supports the room creation to recap journey', async ({
     await expect(
       page.getByRole('button', { name: '멤버 목록 열기' }),
     ).toBeVisible();
+    await page.getByRole('button', { name: '멤버 목록 열기' }).click();
+    await page.getByRole('button', { name: '멤버 작업 히든' }).click();
+    await expect(
+      page.getByRole('menuitem', { name: '프로필 보기' }),
+    ).toBeVisible();
+    await page.getByRole('menuitem', { name: '친구 추가' }).click();
+    await expect(page.getByText('히든 님을 친구로 추가했어요')).toBeVisible();
+    await page.getByRole('button', { name: 'Close sheet' }).click();
     await page.getByRole('button', { name: '방 정보 열기' }).click();
   }
 

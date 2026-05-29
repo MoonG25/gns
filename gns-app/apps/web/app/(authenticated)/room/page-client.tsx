@@ -264,6 +264,7 @@ function MemberRow({
       </div>
       {!me ? (
         <button
+          aria-label={`멤버 작업 ${member.name}`}
           className="gns-btn ghost px-2 py-1 text-[10px]"
           onClick={() => onProfile?.(member)}
           type="button"
@@ -740,6 +741,7 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
   const [input, setInput] = useState('');
   const [membersSheetOpen, setMembersSheetOpen] = useState(false);
   const [infoSheetOpen, setInfoSheetOpen] = useState(false);
+  const [memberAction, setMemberAction] = useState<RoomMember | null>(null);
   const [messageAction, setMessageAction] =
     useState<MessageActionTarget | null>(null);
   const [confirmType, setConfirmType] = useState<'close' | 'leave' | null>(
@@ -999,9 +1001,7 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
                   key={member.name}
                   member={member}
                   onProfile={(selectedMember) => {
-                    setMembersSheetOpen(false);
-                    setProfileMember(selectedMember);
-                    setProfileAction(null);
+                    setMemberAction(selectedMember);
                   }}
                 />
               ))}
@@ -1134,6 +1134,81 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
             </div>
           </div>
         </Sheet>
+
+        <ActionSheet
+          actions={
+            memberAction
+              ? [
+                  {
+                    description:
+                      '같은 방 멤버 프로필과 Steam 공개 상태를 봅니다.',
+                    id: 'profile',
+                    label: '프로필 보기',
+                    onSelect: () => {
+                      setMembersSheetOpen(false);
+                      setProfileMember(memberAction);
+                      setProfileAction(null);
+                    },
+                  },
+                  {
+                    description: addedFriends.includes(memberAction.name)
+                      ? '이미 친구 목록에 추가된 멤버입니다.'
+                      : '방이 끝난 뒤에도 다시 찾을 수 있게 저장합니다.',
+                    disabled: addedFriends.includes(memberAction.name),
+                    id: 'friend',
+                    label: addedFriends.includes(memberAction.name)
+                      ? '친구 추가됨'
+                      : '친구 추가',
+                    onSelect: () => addFriend(memberAction),
+                  },
+                  {
+                    description: '채팅 로그와 함께 운영팀에 신고합니다.',
+                    id: 'report',
+                    label: '신고',
+                    onSelect: () => {
+                      setMembersSheetOpen(false);
+                      setProfileMember(memberAction);
+                      setProfileAction('report');
+                    },
+                    tone: 'danger',
+                  },
+                  {
+                    description: blockedMembers.includes(memberAction.name)
+                      ? '이미 차단한 멤버입니다.'
+                      : '상대 방과 채팅을 앞으로 숨깁니다.',
+                    disabled: blockedMembers.includes(memberAction.name),
+                    id: 'block',
+                    label: blockedMembers.includes(memberAction.name)
+                      ? '차단됨'
+                      : '차단',
+                    onSelect: () => {
+                      setMembersSheetOpen(false);
+                      setProfileMember(memberAction);
+                      setProfileAction('block');
+                    },
+                    tone: 'danger',
+                  },
+                  {
+                    description: memberAction.host
+                      ? '방장은 강퇴할 수 없습니다.'
+                      : '데모에서는 알림만 표시합니다.',
+                    disabled: memberAction.host,
+                    id: 'kick',
+                    label: '강퇴',
+                    onSelect: () =>
+                      setToast({
+                        message: `${memberAction.name} 님 강퇴 액션을 확인했어요`,
+                        tone: 'danger',
+                      }),
+                    tone: 'danger',
+                  },
+                ]
+              : []
+          }
+          onClose={() => setMemberAction(null)}
+          open={memberAction !== null}
+          title={memberAction ? `${memberAction.name} 님 작업` : '멤버 작업'}
+        />
 
         <ActionSheet
           actions={

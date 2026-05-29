@@ -15,7 +15,7 @@ Current implementation:
 
 ## Executive Summary
 
-Overall user-app design alignment is currently estimated at **87 / 100**.
+Overall user-app design alignment is currently estimated at **88 / 100**.
 
 This is no longer a "nothing works" state: the core user demo journey is implemented and tested across mobile, tablet, and desktop. The remaining gap is mostly **exact handoff behavior**, not basic rendering.
 
@@ -23,7 +23,7 @@ The largest blockers to 100% are:
 
 1. Profile is simplified compared with the handoff's broader 6-tab profile surface.
 2. AppShell now has mobile Drawer parity, but support/policy targets are still placeholder actions.
-3. Room mobile now uses chat fullscreen + member/info Sheets, but member-specific moderation is still profile-modal based.
+3. Room mobile is close to handoff parity; remaining gap is mostly keyboard/viewport polish and real moderation side effects.
 4. Create Room now has mobile 3-step Sheet parity, but advanced dirty-state handling is still not implemented.
 5. Several P1/P2 screens from the handoff exist only partially or are represented as demo content.
 
@@ -49,13 +49,13 @@ Each page is scored across five dimensions:
 | AppShell      | authenticated shell         |    84 | Good       | Mobile 56px TopBar + hamburger Drawer + right notification Drawer now exist; support/policy drawer targets remain placeholders. |
 | Lobby         | `/lobby`                    |    86 | High       | Desktop card language is close; mobile create-room Sheet is aligned; filter chip/search mode can still be closer.               |
 | Create room   | lobby modal                 |    90 | High       | Desktop modal remains intact; mobile now uses the required 3-step Sheet with progress.                                          |
-| Room          | `/room`                     |    90 | High       | Desktop 3-column is preserved; mobile now uses chat-fullscreen with member/info Sheets and message ActionSheet.                 |
+| Room          | `/room`                     |    94 | High       | Desktop 3-column is preserved; mobile now uses chat-fullscreen, member/info Sheets, and message/member ActionSheets.            |
 | Invite        | `/invite/A3K7QM`            |    85 | High       | Visual/copy fit is strong; unauthenticated accept path and edge states can be expanded.                                         |
 | Room recap    | `/room/recap`               |    86 | High       | Strong structure; friend-add/profile actions are visual-only.                                                                   |
 | Profile       | `/profile`                  |    74 | Needs work | Current profile is compact; handoff expects fuller profile/account/activity/block/report/help tab set.                          |
 | Friends       | `/friends`                  |    78 | Good       | Useful demo page, but it is more product extension than direct handoff source screen.                                           |
 
-Weighted score: **87 / 100**.
+Weighted score: **88 / 100**.
 
 ## Progress Visualization
 
@@ -67,7 +67,7 @@ Weighted score: **87 / 100**.
 | AppShell     | `84 ########--` |
 | Lobby        | `86 #########-` |
 | Create room  | `90 #########-` |
-| Room         | `90 #########-` |
+| Room         | `94 #########-` |
 | Invite       | `85 #########-` |
 | Recap        | `86 #########-` |
 | Profile      | `74 #######---` |
@@ -80,7 +80,7 @@ Automated coverage currently proves:
 - Landing, auth consent, onboarding, suspended, lobby, room, invite, recap, profile, and friends render without horizontal overflow.
 - Mobile AppShell exposes hamburger menu and notification Drawer.
 - Create Room uses a mobile 3-step Sheet while preserving the desktop single-modal flow.
-- Mobile Room uses chat fullscreen with member and room-info Sheets, plus message ActionSheet.
+- Mobile Room uses chat fullscreen with member and room-info Sheets, plus message/member ActionSheets.
 - The room demo journey works across mobile, tablet, and desktop:
   - lobby
   - create room
@@ -141,11 +141,12 @@ Current state:
 - Member list opens as a Sheet.
 - Invite, Steam, and room lifecycle info open as a Sheet.
 - Message dots are always visible on mobile and open an ActionSheet.
-- Remaining gap: member-specific moderation from the member Sheet still enters the profile modal path instead of a dedicated member ActionSheet.
+- Member dots in the member Sheet open a dedicated ActionSheet for profile, friend, report, block, and kick actions.
+- Remaining gap: keyboard/visualViewport tuning can be closer to production behavior.
 
 Target score impact:
 
-- Room 90 -> 94
+- Room 94 -> 96
 
 ### P0-3. Create room mobile 3-step Sheet
 
@@ -207,11 +208,11 @@ Target score impact:
 
 ## Recommended Next Implementation Order
 
-1. Add member-specific mobile ActionSheet behavior from the member Sheet.
-2. Expand Profile to handoff tab breadth.
-3. Add policy/support/announcement user-facing routes.
-4. Add Create Room dirty-state close confirmation.
-5. Tighten Lobby mobile filter/search mode.
+1. Expand Profile to handoff tab breadth.
+2. Add policy/support/announcement user-facing routes.
+3. Add Create Room dirty-state close confirmation.
+4. Tighten Lobby mobile filter/search mode.
+5. Tune Room mobile keyboard/visualViewport behavior.
 
 ## Definition of 100%
 
