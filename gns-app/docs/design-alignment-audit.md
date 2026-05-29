@@ -15,16 +15,16 @@ Current implementation:
 
 ## Executive Summary
 
-Overall user-app design alignment is currently estimated at **92 / 100**.
+Overall user-app design alignment is currently estimated at **93 / 100**.
 
 This is no longer a "nothing works" state: the core user demo journey is implemented and tested across mobile, tablet, and desktop. The remaining gap is mostly **exact handoff behavior**, not basic rendering.
 
 The largest blockers to 100% are:
 
 1. Room mobile is close to handoff parity; remaining gap is mostly keyboard/viewport polish and real moderation side effects.
-2. Create Room now has mobile 3-step Sheet parity, but advanced dirty-state handling is still not implemented.
-3. Lobby mobile filter/search mode is usable, but not yet fully handoff-specific.
-4. Public auth/landing policy links can be wired more deeply into the new policy routes.
+2. Lobby mobile filter/search mode is usable, but not yet fully handoff-specific.
+3. Public auth/landing policy links can be wired more deeply into the new policy routes.
+4. Some support/policy form actions are still visual demo actions.
 5. Several P1/P2 screens from the handoff exist only partially or are represented as demo content.
 
 ## Scoring Rubric
@@ -48,14 +48,14 @@ Each page is scored across five dimensions:
 | Suspended     | `/account/suspended`        |    87 | High   | Visual direction is close; appeal/support path is not fully implemented.                                             |
 | AppShell      | authenticated shell         |    88 | High   | Mobile Drawer and notification Drawer exist; support, announcement, and policy targets now route to real pages.      |
 | Lobby         | `/lobby`                    |    86 | High   | Desktop card language is close; mobile create-room Sheet is aligned; filter chip/search mode can still be closer.    |
-| Create room   | lobby modal                 |    90 | High   | Desktop modal remains intact; mobile now uses the required 3-step Sheet with progress.                               |
+| Create room   | lobby modal                 |    94 | High   | Desktop modal remains intact; mobile uses the required 3-step Sheet, progress, and dirty-close confirmation.         |
 | Room          | `/room`                     |    94 | High   | Desktop 3-column is preserved; mobile now uses chat-fullscreen, member/info Sheets, and message/member ActionSheets. |
 | Invite        | `/invite/A3K7QM`            |    85 | High   | Visual/copy fit is strong; unauthenticated accept path and edge states can be expanded.                              |
 | Room recap    | `/room/recap`               |    86 | High   | Strong structure; friend-add/profile actions are visual-only.                                                        |
 | Profile       | `/profile`                  |    88 | High   | Seven-tab profile breadth is represented and help cards now route to support, announcements, and policy pages.       |
 | Friends       | `/friends`                  |    78 | Good   | Useful demo page, but it is more product extension than direct handoff source screen.                                |
 
-Weighted score: **92 / 100**.
+Weighted score: **93 / 100**.
 
 ## Progress Visualization
 
@@ -66,7 +66,7 @@ Weighted score: **92 / 100**.
 | Onboarding   | `82 ########--` |
 | AppShell     | `88 #########-` |
 | Lobby        | `86 #########-` |
-| Create room  | `90 #########-` |
+| Create room  | `94 #########-` |
 | Room         | `94 #########-` |
 | Invite       | `85 #########-` |
 | Recap        | `86 #########-` |
@@ -81,6 +81,7 @@ Automated coverage currently proves:
 - Landing, auth consent, onboarding, suspended, lobby, room, invite, recap, profile, and friends render without horizontal overflow.
 - Mobile AppShell exposes hamburger menu and notification Drawer.
 - Create Room uses a mobile 3-step Sheet while preserving the desktop single-modal flow.
+- Create Room asks before discarding a dirty draft on desktop and mobile.
 - Mobile Room uses chat fullscreen with member and room-info Sheets, plus message/member ActionSheets.
 - Profile exposes the full handoff tab breadth with account/session/consent, notifications, block management, report status, activity, and help content.
 - Announcements, support, and policy routes now render as real user-facing pages and are linked from AppShell/Profile.
@@ -171,11 +172,12 @@ Current state:
   - title/capacity
   - description/visibility
 - Progress indicator is present.
-- Remaining gap: dirty form close confirmation is not implemented.
+- Dirty draft close confirmation is implemented for desktop and mobile.
+- Remaining gap: create-room form validation state catalog can be expanded.
 
 Target score impact:
 
-- Create room 90 -> 94
+- Create room 94 -> 96
 - Lobby 86 -> 88
 
 ### P1-1. Profile handoff breadth
@@ -229,10 +231,10 @@ Target score impact:
 
 ## Recommended Next Implementation Order
 
-1. Add Create Room dirty-state close confirmation.
-2. Tighten Lobby mobile filter/search mode.
-3. Tune Room mobile keyboard/visualViewport behavior.
-4. Wire policy links from public auth/landing surfaces.
+1. Tighten Lobby mobile filter/search mode.
+2. Tune Room mobile keyboard/visualViewport behavior.
+3. Wire policy links from public auth/landing surfaces.
+4. Expand create-room validation state catalog.
 5. Add remaining edge-state pages from the handoff.
 
 ## Definition of 100%

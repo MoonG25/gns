@@ -328,6 +328,51 @@ test('authenticated demo supports the room creation to recap journey', async ({
   ).toBeVisible();
 });
 
+test('create room asks before discarding a dirty draft', async ({
+  page,
+}, testInfo) => {
+  await seedActiveSession(page);
+  await page.goto('/lobby');
+
+  await page.getByRole('button', { name: /방 만들기/ }).click();
+  const createDialog = page.getByRole('dialog');
+
+  if (testInfo.project.name === 'mobile') {
+    await createDialog.getByRole('button', { name: '다음 →' }).click();
+  }
+
+  await createDialog
+    .getByPlaceholder('발로 듀오 구해요 / 다이아 이상')
+    .fill('닫기 확인 테스트');
+
+  if (testInfo.project.name === 'mobile') {
+    await page.getByRole('button', { name: 'Close sheet' }).click();
+  } else {
+    await createDialog.getByRole('button', { name: '취소' }).click();
+  }
+
+  const confirmDialog = page.getByRole('dialog').filter({
+    has: page.getByRole('heading', { name: '작성 중인 방을 닫을까요?' }),
+  });
+  await expect(confirmDialog).toBeVisible();
+
+  await confirmDialog.getByRole('button', { name: '계속 작성' }).click();
+  await expect(
+    page.getByPlaceholder('발로 듀오 구해요 / 다이아 이상'),
+  ).toHaveValue('닫기 확인 테스트');
+
+  if (testInfo.project.name === 'mobile') {
+    await page.getByRole('button', { name: 'Close sheet' }).click();
+  } else {
+    await createDialog.getByRole('button', { name: '취소' }).click();
+  }
+
+  await page.getByRole('button', { name: '작성 내용 버리기' }).click();
+  await expect(
+    page.getByRole('heading', { name: '새 방 만들기' }),
+  ).not.toBeVisible();
+});
+
 test('authenticated shell exposes the mobile menu and notification drawers', async ({
   page,
 }, testInfo) => {

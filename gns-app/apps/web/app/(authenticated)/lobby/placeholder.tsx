@@ -822,11 +822,13 @@ function CreateRoomModal({
   const [gameQuery, setGameQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [mobileStep, setMobileStep] = useState(0);
+  const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
 
   useEffect(() => {
     if (open) {
       setMobileStep(0);
       setError(null);
+      setCloseConfirmOpen(false);
     }
   }, [open]);
 
@@ -861,6 +863,44 @@ function CreateRoomModal({
       title: trimmedTitle,
       visibility,
     });
+  }
+
+  function resetDraft(): void {
+    setTitle('');
+    setGame('VAL');
+    setMax(5);
+    setVisibility('public');
+    setDesc('');
+    setGameOpen(false);
+    setGameQuery('');
+    setError(null);
+    setMobileStep(0);
+  }
+
+  function isDirty(): boolean {
+    return (
+      title.trim().length > 0 ||
+      desc.trim().length > 0 ||
+      game !== 'VAL' ||
+      max !== 5 ||
+      visibility !== 'public' ||
+      gameQuery.trim().length > 0
+    );
+  }
+
+  function requestClose(): void {
+    if (!isDirty()) {
+      onClose();
+      return;
+    }
+
+    setCloseConfirmOpen(true);
+  }
+
+  function confirmClose(): void {
+    setCloseConfirmOpen(false);
+    resetDraft();
+    onClose();
   }
 
   function goToDetails(): void {
@@ -1058,105 +1098,154 @@ function CreateRoomModal({
     </div>
   ) : null;
 
+  const closeConfirmDialog = closeConfirmOpen ? (
+    <div
+      className="fixed inset-0 z-[180] grid place-items-center bg-overlay p-4 backdrop-blur-md"
+      onClick={(event) => {
+        event.stopPropagation();
+        setCloseConfirmOpen(false);
+      }}
+      role="presentation"
+    >
+      <section
+        aria-modal="true"
+        className="surface notch w-full max-w-[420px] bg-paper shadow-panel"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+      >
+        <div className="border-b border-line-2 px-5 pb-4 pt-5">
+          <div className="mono caps text-[10px] tracking-[0.16em] text-warn">
+            UNSAVED DRAFT
+          </div>
+          <h2 className="display mt-1 text-xl font-bold tracking-[-0.01em]">
+            작성 중인 방을 닫을까요?
+          </h2>
+          <p className="mt-1 text-xs leading-5 text-ink-2">
+            입력한 제목, 설명, 인원, 공개 범위 변경이 저장되지 않습니다.
+          </p>
+        </div>
+        <div className="grid gap-2 p-4 sm:grid-cols-2">
+          <button
+            className="gns-btn ghost justify-center"
+            onClick={() => setCloseConfirmOpen(false)}
+            type="button"
+          >
+            계속 작성
+          </button>
+          <button
+            className="gns-btn border-danger text-danger"
+            onClick={confirmClose}
+            type="button"
+          >
+            작성 내용 버리기
+          </button>
+        </div>
+      </section>
+    </div>
+  ) : null;
+
   if (isMobile) {
     return (
-      <Sheet
-        onClose={onClose}
-        open={open}
-        snapPoints={['92vh']}
-        title="새 방 만들기"
-      >
-        <div className="flex flex-col gap-4">
-          <div>
-            <div className="mb-2 flex items-center justify-between">
-              <span className="mono caps text-[10px] tracking-[0.16em] text-ink-3">
-                STEP {mobileStep + 1} / 3
-              </span>
-              <span className="mono text-[10px] text-ink-3">
-                {mobileStep === 0
-                  ? '게임'
-                  : mobileStep === 1
-                    ? '제목 · 인원'
-                    : '설명 · 공개'}
-              </span>
-            </div>
-            <div className="h-1 bg-paper-2">
-              <div
-                className="h-full bg-accent transition-all"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="min-h-[430px]">
-            {mobileStep === 0 ? gameField : null}
-            {mobileStep === 1 ? (
-              <div className="flex flex-col gap-4">
-                {titleCapacityFields}
-                {errorMessage}
+      <>
+        <Sheet
+          onClose={requestClose}
+          open={open}
+          snapPoints={['92vh']}
+          title="새 방 만들기"
+        >
+          <div className="flex flex-col gap-4">
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="mono caps text-[10px] tracking-[0.16em] text-ink-3">
+                  STEP {mobileStep + 1} / 3
+                </span>
+                <span className="mono text-[10px] text-ink-3">
+                  {mobileStep === 0
+                    ? '게임'
+                    : mobileStep === 1
+                      ? '제목 · 인원'
+                      : '설명 · 공개'}
+                </span>
               </div>
-            ) : null}
-            {mobileStep === 2 ? (
-              <div className="flex flex-col gap-4">
-                {descriptionVisibilityFields}
-                {errorMessage}
+              <div className="h-1 bg-paper-2">
+                <div
+                  className="h-full bg-accent transition-all"
+                  style={{ width: `${progressPct}%` }}
+                />
               </div>
-            ) : null}
-          </div>
+            </div>
 
-          <div className="mono border-t border-line-2 pt-3 text-[10px] leading-5 tracking-[0.06em] text-ink-3">
-            모집 60:00 → 마감 → 방 24h 교신 · 방장 퇴장 → 즉시 폐쇄
-          </div>
+            <div className="min-h-[430px]">
+              {mobileStep === 0 ? gameField : null}
+              {mobileStep === 1 ? (
+                <div className="flex flex-col gap-4">
+                  {titleCapacityFields}
+                  {errorMessage}
+                </div>
+              ) : null}
+              {mobileStep === 2 ? (
+                <div className="flex flex-col gap-4">
+                  {descriptionVisibilityFields}
+                  {errorMessage}
+                </div>
+              ) : null}
+            </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              className="gns-btn ghost min-h-11 justify-center"
-              onClick={() => {
-                if (mobileStep === 0) {
-                  onClose();
-                  return;
-                }
+            <div className="mono border-t border-line-2 pt-3 text-[10px] leading-5 tracking-[0.06em] text-ink-3">
+              모집 60:00 → 마감 → 방 24h 교신 · 방장 퇴장 → 즉시 폐쇄
+            </div>
 
-                setMobileStep((currentStep) => currentStep - 1);
-              }}
-              type="button"
-            >
-              {mobileStep === 0 ? '취소' : '이전'}
-            </button>
-            {mobileStep < 2 ? (
+            <div className="grid grid-cols-2 gap-2">
               <button
-                className="gns-btn primary min-h-11 justify-center"
+                className="gns-btn ghost min-h-11 justify-center"
                 onClick={() => {
                   if (mobileStep === 0) {
-                    setMobileStep(1);
+                    requestClose();
                     return;
                   }
 
-                  goToDetails();
+                  setMobileStep((currentStep) => currentStep - 1);
                 }}
                 type="button"
               >
-                다음 →
+                {mobileStep === 0 ? '취소' : '이전'}
               </button>
-            ) : (
-              <button
-                className="gns-btn primary min-h-11 justify-center"
-                onClick={submit}
-                type="button"
-              >
-                방 만들기 →
-              </button>
-            )}
+              {mobileStep < 2 ? (
+                <button
+                  className="gns-btn primary min-h-11 justify-center"
+                  onClick={() => {
+                    if (mobileStep === 0) {
+                      setMobileStep(1);
+                      return;
+                    }
+
+                    goToDetails();
+                  }}
+                  type="button"
+                >
+                  다음 →
+                </button>
+              ) : (
+                <button
+                  className="gns-btn primary min-h-11 justify-center"
+                  onClick={submit}
+                  type="button"
+                >
+                  방 만들기 →
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      </Sheet>
+        </Sheet>
+        {closeConfirmDialog}
+      </>
     );
   }
 
   return (
     <div
       className="fixed inset-0 z-[100] grid items-start justify-items-center overflow-y-auto bg-overlay p-4 py-5 backdrop-blur-md sm:place-items-center sm:p-5"
-      onClick={onClose}
+      onClick={requestClose}
       role="presentation"
     >
       <section
@@ -1167,7 +1256,7 @@ function CreateRoomModal({
       >
         <ModalHeader
           ix="01"
-          onClose={onClose}
+          onClose={requestClose}
           sub="모집 1시간 · 방은 최대 24시간 유지 (방장이 나가면 즉시 폐쇄)"
           title="새 방 만들기"
         />
@@ -1186,7 +1275,11 @@ function CreateRoomModal({
             방장 퇴장 → 즉시 폐쇄
           </div>
           <div className="flex gap-2 sm:ml-auto">
-            <button className="gns-btn ghost" onClick={onClose} type="button">
+            <button
+              className="gns-btn ghost"
+              onClick={requestClose}
+              type="button"
+            >
               취소
             </button>
             <button className="gns-btn primary" onClick={submit} type="button">
@@ -1195,6 +1288,7 @@ function CreateRoomModal({
           </div>
         </div>
       </section>
+      {closeConfirmDialog}
     </div>
   );
 }
