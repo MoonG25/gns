@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import type { AppSession } from '@gns/types';
 import { Avatar } from '@gns/ui';
@@ -84,9 +85,13 @@ function fmtLife(minutes: number): string {
 
 function RoomHud({
   lifeLeft,
+  onCloseRoom,
+  onLeaveRoom,
   recruitLeft,
 }: {
   lifeLeft: number;
+  onCloseRoom: () => void;
+  onLeaveRoom: () => void;
   recruitLeft: number;
 }) {
   const recruitPct = Math.min(1, Math.max(0, recruitLeft / 60));
@@ -94,9 +99,13 @@ function RoomHud({
 
   return (
     <section className="surface flex flex-col gap-4 p-4 lg:flex-row lg:items-center">
-      <Link className="gns-btn ghost w-fit" href="/lobby">
+      <button
+        className="gns-btn ghost w-fit"
+        onClick={onLeaveRoom}
+        type="button"
+      >
         ← 나가기
-      </Link>
+      </button>
 
       <div className="hidden h-7 w-px bg-line-2 lg:block" />
 
@@ -176,14 +185,26 @@ function RoomHud({
         </div>
       </div>
 
-      <Link className="gns-btn border-danger text-danger" href="/room/recap">
+      <button
+        className="gns-btn border-danger text-danger"
+        onClick={onCloseRoom}
+        type="button"
+      >
         방 종료
-      </Link>
+      </button>
     </section>
   );
 }
 
-function MemberRow({ member, me }: { me?: boolean; member: RoomMember }) {
+function MemberRow({
+  member,
+  me,
+  onProfile,
+}: {
+  me?: boolean;
+  member: RoomMember;
+  onProfile?: (member: RoomMember) => void;
+}) {
   return (
     <div className="flex items-center gap-2.5 border-b border-line-3 px-1 py-2 last:border-b-0">
       <div className="relative">
@@ -212,7 +233,11 @@ function MemberRow({ member, me }: { me?: boolean; member: RoomMember }) {
         </div>
       </div>
       {!me ? (
-        <button className="gns-btn ghost px-2 py-1 text-[10px]" type="button">
+        <button
+          className="gns-btn ghost px-2 py-1 text-[10px]"
+          onClick={() => onProfile?.(member)}
+          type="button"
+        >
           ⋯
         </button>
       ) : null}
@@ -299,10 +324,202 @@ function Stat2({
   );
 }
 
+function ModalShell({
+  children,
+  onClose,
+  width = '440px',
+}: {
+  children: ReactNode;
+  onClose: () => void;
+  width?: string;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-[100] grid place-items-center bg-overlay p-5 backdrop-blur-md"
+      onClick={onClose}
+      role="presentation"
+    >
+      <section
+        className="surface notch max-h-[90vh] max-w-full overflow-auto bg-paper shadow-panel"
+        onClick={(event) => event.stopPropagation()}
+        role="dialog"
+        style={{ width }}
+      >
+        {children}
+      </section>
+    </div>
+  );
+}
+
+function ConfirmDialog({
+  body,
+  danger = false,
+  footnote,
+  onCancel,
+  onConfirm,
+  primary,
+  secondary = '취소',
+  sub,
+  title,
+}: {
+  body: ReactNode;
+  danger?: boolean;
+  footnote?: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+  primary: string;
+  secondary?: string;
+  sub: string;
+  title: string;
+}) {
+  return (
+    <ModalShell onClose={onCancel}>
+      <div className="border-b border-line-2 px-6 pb-4 pt-5">
+        <div
+          className={[
+            'mono caps text-[10px] tracking-[0.16em]',
+            danger ? 'text-danger' : 'text-ink-3',
+          ].join(' ')}
+        >
+          {danger ? '⚠ CONFIRM' : '• CONFIRM'}
+        </div>
+        <h2 className="display mt-1 text-xl font-bold tracking-[-0.01em]">
+          {title}
+        </h2>
+        <p className="mt-1 text-xs text-ink-2">{sub}</p>
+      </div>
+      <div className="px-6 py-5">{body}</div>
+      <div className="flex items-center gap-2 border-t border-line-2 px-6 py-4">
+        {footnote ? (
+          <p className="mono text-[10px] tracking-[0.04em] text-ink-3">
+            {footnote}
+          </p>
+        ) : null}
+        <div className="ml-auto flex gap-2">
+          <button className="gns-btn ghost" onClick={onCancel} type="button">
+            {secondary}
+          </button>
+          <button
+            className={
+              danger ? 'gns-btn border-danger text-danger' : 'gns-btn primary'
+            }
+            onClick={onConfirm}
+            type="button"
+          >
+            {primary}
+          </button>
+        </div>
+      </div>
+    </ModalShell>
+  );
+}
+
+function RoomSummaryCard() {
+  return (
+    <div className="surface-hi flex items-center gap-3 p-3">
+      <GameCover size={40} />
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13px] font-semibold">
+          발로 듀오 구해요 플5 이상
+        </div>
+        <div className="mono mt-1 text-[10px] text-ink-3">
+          VALORANT · 5/5 · 채팅 로그 삭제 예정
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function UserProfileModal({
+  member,
+  onClose,
+}: {
+  member: RoomMember;
+  onClose: () => void;
+}) {
+  return (
+    <ModalShell onClose={onClose} width="460px">
+      <div className="flex items-start gap-3 border-b border-line-2 px-6 pb-4 pt-5">
+        <div className="flex-1">
+          <div className="mono caps text-[10px] tracking-[0.16em] text-ink-3">
+            USER
+          </div>
+          <h2 className="display mt-1 text-[22px] font-bold tracking-[-0.01em]">
+            {member.name}
+          </h2>
+          <p className="mt-1 text-xs text-ink-2">발로 플래티넘 / 듀오 환영</p>
+        </div>
+        <button className="gns-btn icon ghost" onClick={onClose} type="button">
+          ×
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-4 p-6">
+        <div className="flex items-center gap-4">
+          <Avatar
+            nickname={member.name}
+            presence="on"
+            role={member.host ? 'host' : null}
+            size={72}
+            userId={member.name}
+          />
+          <div className="min-w-0 flex-1">
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              <span className="mono bg-[color-mix(in_srgb,var(--success)_12%,transparent)] px-2 py-1 text-[10px] font-semibold tracking-[0.08em] text-success">
+                ● 같은 방
+              </span>
+              <span className="mono bg-paper-2 px-2 py-1 text-[10px] tracking-[0.08em] text-ink-3">
+                {member.host ? 'HOST' : 'MEMBER'}
+              </span>
+            </div>
+            <div className="mono flex flex-col gap-1 text-[11px] text-ink-3">
+              <span>가입 2026-04-08 · via Discord</span>
+              <span>14 ROOMS JOINED · 2 HOSTED</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="surface-hi p-3.5">
+          <div className="mono caps mb-1.5 text-[10px] tracking-[0.12em] text-ink-3">
+            STEAM ID
+          </div>
+          <div className="flex items-center gap-2 text-xs text-ink-3">
+            <span>
+              {member.steamPublic ? '76561198xxxxxxxxx' : '🔒 비공개'}
+            </span>
+            <span className="text-[10px]">
+              {member.steamPublic
+                ? '같은 방 멤버에게 공개됨'
+                : '유저가 프로필에서 가렸어요'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 border-t border-line-2 p-4">
+        <button className="gns-btn ghost justify-center" type="button">
+          친구 추가
+        </button>
+        <button className="gns-btn ghost justify-center" type="button">
+          🚩 신고
+        </button>
+        <button className="gns-btn border-danger text-danger" type="button">
+          🚫 차단
+        </button>
+      </div>
+    </ModalShell>
+  );
+}
+
 export function RoomPageClient({ session }: RoomPageClientProps) {
+  const router = useRouter();
   const [recruitLeft, setRecruitLeft] = useState(47);
   const [lifeLeft, setLifeLeft] = useState(1385);
   const [input, setInput] = useState('');
+  const [confirmType, setConfirmType] = useState<'close' | 'leave' | null>(
+    null,
+  );
+  const [profileMember, setProfileMember] = useState<RoomMember | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     { system: true, text: '히든 님이 입장했습니다' },
     {
@@ -372,7 +589,12 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
 
   return (
     <div className="flex h-[calc(100vh-60px)] flex-col gap-3 overflow-hidden px-page py-4 text-ink">
-      <RoomHud lifeLeft={lifeLeft} recruitLeft={recruitLeft} />
+      <RoomHud
+        lifeLeft={lifeLeft}
+        onCloseRoom={() => setConfirmType('close')}
+        onLeaveRoom={() => setConfirmType('leave')}
+        recruitLeft={recruitLeft}
+      />
 
       <div className="grid min-h-0 flex-1 gap-3 xl:grid-cols-[260px_minmax(0,1fr)_300px]">
         <aside className="surface flex min-h-0 flex-col p-3.5">
@@ -381,7 +603,11 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
           </div>
           <div className="mt-2 min-h-0 flex-1 overflow-auto">
             {MEMBERS.map((member) => (
-              <MemberRow key={member.name} member={member} />
+              <MemberRow
+                key={member.name}
+                member={member}
+                onProfile={setProfileMember}
+              />
             ))}
             <MemberRow
               me
@@ -545,6 +771,48 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
           </section>
         </aside>
       </div>
+
+      {confirmType === 'leave' ? (
+        <ConfirmDialog
+          body={<RoomSummaryCard />}
+          footnote="채팅 로그는 유지됩니다"
+          onCancel={() => setConfirmType(null)}
+          onConfirm={() => router.push('/lobby')}
+          primary="나가기"
+          secondary="머무르기"
+          sub="모집 중인 방을 떠나면 다시 들어올 때 자리가 차있을 수 있어요."
+          title="방을 나가시겠어요?"
+        />
+      ) : null}
+
+      {confirmType === 'close' ? (
+        <ConfirmDialog
+          body={
+            <div className="flex flex-col gap-3">
+              <RoomSummaryCard />
+              <ul className="m-0 list-disc pl-5 text-xs leading-6 text-ink-2">
+                <li>현재 멤버 5명이 즉시 로비로 이동합니다</li>
+                <li>채팅 로그와 초대 코드는 즉시 삭제됩니다</li>
+                <li>&quot;방 종료&quot; 사유가 멤버에게 알림으로 전송됩니다</li>
+              </ul>
+            </div>
+          }
+          danger
+          footnote="단축키: Cmd+Shift+X"
+          onCancel={() => setConfirmType(null)}
+          onConfirm={() => router.push('/room/recap')}
+          primary="방 종료"
+          sub="이 동작은 되돌릴 수 없습니다."
+          title="방을 종료하시겠어요?"
+        />
+      ) : null}
+
+      {profileMember ? (
+        <UserProfileModal
+          member={profileMember}
+          onClose={() => setProfileMember(null)}
+        />
+      ) : null}
     </div>
   );
 }
