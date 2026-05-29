@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import type { AppSession } from '@gns/types';
-import { Avatar } from '@gns/ui';
+import { ActionSheet, Avatar, Sheet } from '@gns/ui';
 
 type RoomPageClientProps = {
   session: AppSession;
@@ -31,6 +31,8 @@ type ChatMessage =
     };
 
 type ProfileAction = 'block' | 'report' | null;
+
+type MessageActionTarget = Extract<ChatMessage, { from: string }>;
 
 const MEMBERS: RoomMember[] = [
   { host: true, name: '레오', steamPublic: true },
@@ -92,6 +94,23 @@ function fmtLife(minutes: number): string {
   const mins = Math.floor(minutes % 60);
 
   return `${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m`;
+}
+
+function useIsMobileRoomViewport(): boolean {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    function updateViewport(): void {
+      setIsMobile(window.innerWidth < 768);
+    }
+
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+
+    return () => window.removeEventListener('resize', updateViewport);
+  }, []);
+
+  return isMobile;
 }
 
 function RoomHud({
@@ -256,7 +275,13 @@ function MemberRow({
   );
 }
 
-function ChatBubble({ message }: { message: ChatMessage }) {
+function ChatBubble({
+  message,
+  onAction,
+}: {
+  message: ChatMessage;
+  onAction?: (message: MessageActionTarget) => void;
+}) {
   if ('system' in message) {
     return (
       <div className="mono self-center bg-paper-2 px-3 py-1 text-[10px] uppercase tracking-[0.06em] text-ink-3">
@@ -267,15 +292,27 @@ function ChatBubble({ message }: { message: ChatMessage }) {
 
   if (message.mine) {
     return (
-      <div className="flex max-w-[72%] flex-col items-end gap-1 self-end">
-        <div
-          className="bg-accent px-3 py-2 text-[13px] leading-5 text-accent-on"
-          style={{
-            clipPath:
-              'polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)',
-          }}
-        >
-          {message.text}
+      <div className="flex max-w-[84%] flex-col items-end gap-1 self-end md:max-w-[72%]">
+        <div className="flex items-start gap-1.5">
+          {onAction ? (
+            <button
+              aria-label={`메시지 작업 ${message.text}`}
+              className="grid min-h-9 min-w-9 place-items-center border border-line-2 bg-paper-hi text-ink-3"
+              onClick={() => onAction(message)}
+              type="button"
+            >
+              ⋯
+            </button>
+          ) : null}
+          <div
+            className="bg-accent px-3 py-2 text-[13px] leading-5 text-accent-on"
+            style={{
+              clipPath:
+                'polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%)',
+            }}
+          >
+            {message.text}
+          </div>
         </div>
         <span className="mono text-[9px] text-ink-3">{message.time}</span>
       </div>
@@ -283,7 +320,7 @@ function ChatBubble({ message }: { message: ChatMessage }) {
   }
 
   return (
-    <div className="flex max-w-[72%] gap-2 self-start">
+    <div className="flex max-w-[90%] gap-2 self-start md:max-w-[72%]">
       <Avatar
         nickname={message.from}
         role={message.host ? 'host' : null}
@@ -310,6 +347,16 @@ function ChatBubble({ message }: { message: ChatMessage }) {
           {message.text}
         </div>
       </div>
+      {onAction ? (
+        <button
+          aria-label={`메시지 작업 ${message.text}`}
+          className="grid min-h-9 min-w-9 place-items-center self-start border border-line-2 bg-paper-hi text-ink-3"
+          onClick={() => onAction(message)}
+          type="button"
+        >
+          ⋯
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -687,9 +734,14 @@ function ToastNotice({
 
 export function RoomPageClient({ session }: RoomPageClientProps) {
   const router = useRouter();
+  const isMobile = useIsMobileRoomViewport();
   const [recruitLeft, setRecruitLeft] = useState(47);
   const [lifeLeft, setLifeLeft] = useState(1385);
   const [input, setInput] = useState('');
+  const [membersSheetOpen, setMembersSheetOpen] = useState(false);
+  const [infoSheetOpen, setInfoSheetOpen] = useState(false);
+  const [messageAction, setMessageAction] =
+    useState<MessageActionTarget | null>(null);
   const [confirmType, setConfirmType] = useState<'close' | 'leave' | null>(
     null,
   );
@@ -815,6 +867,419 @@ export function RoomPageClient({ session }: RoomPageClientProps) {
         : `${member.name} 님 신고가 접수됐어요`,
       tone: blockAlso ? 'danger' : 'success',
     });
+  }
+
+  if (isMobile) {
+    return (
+      <div className="flex h-[calc(100dvh-60px)] min-h-[calc(100dvh-60px)] flex-col overflow-hidden bg-paper text-ink">
+        <section className="border-b border-line-2 bg-paper px-3 pb-2 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+          <div className="flex items-center gap-2">
+            <button
+              aria-label="방 나가기"
+              className="gns-btn icon ghost shrink-0"
+              onClick={() => setConfirmType('leave')}
+              type="button"
+            >
+              ←
+            </button>
+            <button
+              className="min-w-0 flex-1 text-left"
+              onClick={() => setInfoSheetOpen(true)}
+              type="button"
+            >
+              <div className="mono caps text-[9px] tracking-[0.16em] text-ink-3">
+                VALORANT · 모집 중
+              </div>
+              <h1 className="truncate text-[15px] font-semibold">
+                발로 듀오 구해요 플5 이상
+              </h1>
+            </button>
+            <button
+              aria-label="멤버 목록 열기"
+              className="gns-btn ghost min-h-10 shrink-0 px-2.5 text-[11px]"
+              onClick={() => setMembersSheetOpen(true)}
+              type="button"
+            >
+              5/5
+            </button>
+            <button
+              aria-label="방 정보 열기"
+              className="gns-btn icon ghost shrink-0"
+              onClick={() => setInfoSheetOpen(true)}
+              type="button"
+            >
+              ⋯
+            </button>
+          </div>
+
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className="border border-line-2 bg-paper-hi px-2 py-1.5">
+              <div className="mono caps text-[8px] tracking-[0.14em] text-ink-3">
+                모집 마감
+              </div>
+              <div className="mono tnum text-[15px] font-bold">
+                {fmtTime(recruitLeft)}
+              </div>
+            </div>
+            <div className="border border-line-2 bg-paper-hi px-2 py-1.5">
+              <div className="mono caps text-[8px] tracking-[0.14em] text-ink-3">
+                방 폐쇄
+              </div>
+              <div className="mono tnum text-[15px] font-bold text-ink-2">
+                {fmtLife(lifeLeft)}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="flex min-h-0 flex-1 flex-col">
+          <div
+            className="flex min-h-0 flex-1 flex-col gap-2 overflow-auto px-3 py-4"
+            ref={scrollRef}
+          >
+            {messages.map((message, index) => (
+              <ChatBubble
+                key={`${index}-${message.text}`}
+                message={message}
+                onAction={(selectedMessage) =>
+                  setMessageAction(selectedMessage)
+                }
+              />
+            ))}
+          </div>
+
+          <div className="border-t border-line-2 bg-paper px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2">
+            <div className="flex gap-2">
+              <input
+                className="min-h-11 flex-1 border border-line-2 bg-paper-hi px-3 text-base outline-none placeholder:text-ink-3 focus:border-ink"
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    send();
+                  }
+                }}
+                placeholder="메시지를 입력하세요..."
+                value={input}
+              />
+              <button
+                className="gns-btn primary min-h-11"
+                disabled={!input.trim()}
+                onClick={send}
+                type="button"
+              >
+                전송
+              </button>
+            </div>
+            <div className="mono mt-1 flex justify-between text-[9px] tracking-[0.06em] text-ink-3">
+              <span>최대 500자 · 초당 3건</span>
+              <span>로그는 방 종료 시 삭제</span>
+            </div>
+          </div>
+        </section>
+
+        <Sheet
+          onClose={() => setMembersSheetOpen(false)}
+          open={membersSheetOpen}
+          snapPoints={['82vh']}
+          title="멤버 5/5"
+        >
+          <div className="flex flex-col gap-3">
+            <div className="surface-hi p-3">
+              <div className="mono caps mb-1.5 text-[9px] tracking-[0.16em] text-ink-3">
+                방 설명
+              </div>
+              <p className="text-[12px] leading-5 text-ink-2">
+                플래티넘 이상 환영. 디스코드 음성 필수. 모집 1시간, 방은 최대
+                24시간 유지돼요.
+              </p>
+            </div>
+            <div className="surface p-3">
+              {MEMBERS.map((member) => (
+                <MemberRow
+                  key={member.name}
+                  member={member}
+                  onProfile={(selectedMember) => {
+                    setMembersSheetOpen(false);
+                    setProfileMember(selectedMember);
+                    setProfileAction(null);
+                  }}
+                />
+              ))}
+              <MemberRow
+                me
+                member={{
+                  name: session.user.nickname,
+                  steamPublic: true,
+                }}
+              />
+            </div>
+          </div>
+        </Sheet>
+
+        <Sheet
+          onClose={() => setInfoSheetOpen(false)}
+          open={infoSheetOpen}
+          snapPoints={['88vh']}
+          title="방 정보"
+        >
+          <div className="grid gap-3">
+            <section className="surface-hi flex items-center gap-3 p-3">
+              <GameCover size={44} />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[13px] font-semibold">
+                  발로 듀오 구해요 플5 이상
+                </div>
+                <div className="mono mt-1 text-[10px] text-ink-3">
+                  VALORANT · 5/5 · HOST 레오
+                </div>
+              </div>
+            </section>
+
+            <section className="surface p-3.5">
+              <div className="mono caps mb-2 text-[10px] tracking-[0.16em] text-ink-3">
+                INVITE
+              </div>
+              <div className="bg-ink px-3 py-4 text-center text-paper">
+                <div className="mono caps mb-1 text-[9px] tracking-[0.16em] opacity-50">
+                  ENTRY CODE
+                </div>
+                <div className="mono tnum text-[28px] font-bold tracking-[0.2em]">
+                  A3K7QM
+                </div>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                <button className="gns-btn ghost justify-center" type="button">
+                  코드
+                </button>
+                <Link
+                  className="gns-btn ghost justify-center"
+                  href="/invite/A3K7QM"
+                >
+                  링크
+                </Link>
+              </div>
+            </section>
+
+            <section className="surface p-3.5">
+              <div className="mono caps mb-2 text-[10px] tracking-[0.16em] text-ink-3">
+                STEAM // 같이 시작
+              </div>
+              <div className="grid gap-1.5">
+                {STEAM_ROWS.map((row) => (
+                  <div
+                    className={[
+                      'flex min-h-10 items-center gap-2 border px-2 py-1.5',
+                      row.muted
+                        ? 'border-dashed border-ink-4 bg-paper-2 text-ink-3'
+                        : 'border-line-2 bg-paper-hi',
+                    ].join(' ')}
+                    key={row.name}
+                  >
+                    <Avatar
+                      nickname={row.name}
+                      role={row.host ? 'host' : null}
+                      size={22}
+                      userId={row.name}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-[11px]">
+                      {row.name}
+                    </span>
+                    <span className="mono text-[9px] text-accent">
+                      {row.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="surface p-3.5">
+              <div className="mono caps mb-2 text-[10px] tracking-[0.16em] text-ink-3">
+                방 수명 // TIMELINE
+              </div>
+              <div className="grid gap-1">
+                <Stat2 label="모집 마감까지" value={fmtTime(recruitLeft)} />
+                <Stat2
+                  color="var(--ink-2)"
+                  label="방 폐쇄까지"
+                  value={fmtLife(lifeLeft)}
+                />
+              </div>
+              <p className="mono mt-2 text-[9px] leading-4 tracking-[0.06em] text-ink-3">
+                ※ 방장이 나가면 즉시 폐쇄됩니다
+                <br />※ 모집 마감 후 기존 멤버 대화는 계속
+              </p>
+            </section>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                className="gns-btn ghost justify-center"
+                onClick={() => {
+                  setInfoSheetOpen(false);
+                  setConfirmType('leave');
+                }}
+                type="button"
+              >
+                나가기
+              </button>
+              <button
+                className="gns-btn border-danger text-danger"
+                onClick={() => {
+                  setInfoSheetOpen(false);
+                  setConfirmType('close');
+                }}
+                type="button"
+              >
+                방 종료
+              </button>
+            </div>
+          </div>
+        </Sheet>
+
+        <ActionSheet
+          actions={
+            messageAction
+              ? [
+                  {
+                    description: '메시지 내용을 클립보드에 복사합니다.',
+                    id: 'copy',
+                    label: '복사',
+                    onSelect: () => {
+                      void navigator.clipboard
+                        ?.writeText(messageAction.text)
+                        .catch(() => undefined);
+                      setToast({ message: '메시지를 복사했어요' });
+                    },
+                  },
+                  {
+                    description: '내 화면에서만 이 메시지를 숨깁니다.',
+                    id: 'hide',
+                    label: '숨기기',
+                    onSelect: () => {
+                      setMessages((currentMessages) =>
+                        currentMessages.filter(
+                          (currentMessage) => currentMessage !== messageAction,
+                        ),
+                      );
+                      setToast({ message: '메시지를 숨겼어요' });
+                    },
+                  },
+                  {
+                    description: '운영팀에 채팅 로그와 함께 전달합니다.',
+                    id: 'report',
+                    label: '신고',
+                    onSelect: () => {
+                      setToast({
+                        message: '메시지 신고가 접수됐어요',
+                        tone: 'danger',
+                      });
+                    },
+                    tone: 'danger',
+                  },
+                ]
+              : []
+          }
+          onClose={() => setMessageAction(null)}
+          open={messageAction !== null}
+          title="메시지 작업"
+        />
+
+        {confirmType === 'leave' ? (
+          <ConfirmDialog
+            body={<RoomSummaryCard />}
+            footnote="채팅 로그는 유지됩니다"
+            onCancel={() => setConfirmType(null)}
+            onConfirm={() => router.push('/lobby')}
+            primary="나가기"
+            secondary="머무르기"
+            sub="모집 중인 방을 떠나면 다시 들어올 때 자리가 차있을 수 있어요."
+            title="방을 나가시겠어요?"
+          />
+        ) : null}
+
+        {confirmType === 'close' ? (
+          <ConfirmDialog
+            body={
+              <div className="flex flex-col gap-3">
+                <RoomSummaryCard />
+                <ul className="m-0 list-disc pl-5 text-xs leading-6 text-ink-2">
+                  <li>현재 멤버 5명이 즉시 로비로 이동합니다</li>
+                  <li>채팅 로그와 초대 코드는 즉시 삭제됩니다</li>
+                  <li>
+                    &quot;방 종료&quot; 사유가 멤버에게 알림으로 전송됩니다
+                  </li>
+                </ul>
+              </div>
+            }
+            danger
+            footnote="단축키: Cmd+Shift+X"
+            onCancel={() => setConfirmType(null)}
+            onConfirm={() => router.push('/room/recap')}
+            primary="방 종료"
+            sub="이 동작은 되돌릴 수 없습니다."
+            title="방을 종료하시겠어요?"
+          />
+        ) : null}
+
+        {profileMember ? (
+          <UserProfileModal
+            blocked={blockedMembers.includes(profileMember.name)}
+            friendAdded={addedFriends.includes(profileMember.name)}
+            member={profileMember}
+            onAddFriend={() => addFriend(profileMember)}
+            onBlock={() => setProfileAction('block')}
+            onClose={() => setProfileMember(null)}
+            onReport={() => setProfileAction('report')}
+          />
+        ) : null}
+
+        {profileMember && profileAction === 'report' ? (
+          <ReportFormModal
+            member={profileMember}
+            onCancel={() => setProfileAction(null)}
+            onSubmit={(blockAlso) => submitReport(profileMember, blockAlso)}
+          />
+        ) : null}
+
+        {profileMember && profileAction === 'block' ? (
+          <ConfirmDialog
+            body={
+              <div className="flex flex-col gap-3">
+                <div className="surface-hi flex items-center gap-3 p-3">
+                  <Avatar
+                    nickname={profileMember.name}
+                    size={36}
+                    userId={profileMember.name}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[13px] font-semibold">
+                      {profileMember.name}
+                    </div>
+                    <div className="mono mt-1 text-[10px] text-ink-3">
+                      같은 방 멤버 · {profileMember.host ? 'HOST' : 'MEMBER'}
+                    </div>
+                  </div>
+                </div>
+                <ul className="m-0 list-disc pl-5 text-xs leading-6 text-ink-2">
+                  <li>상대가 만든 방은 로비에서 숨겨집니다</li>
+                  <li>상대는 내 방에 들어올 수 없습니다</li>
+                  <li>상대방에게 차단 사실이 알려지지 않아요</li>
+                </ul>
+              </div>
+            }
+            danger
+            onCancel={() => setProfileAction(null)}
+            onConfirm={() => blockMember(profileMember)}
+            primary="차단"
+            sub="차단은 양방향으로 적용돼요."
+            title={`${profileMember.name} 님을 차단하시겠어요?`}
+          />
+        ) : null}
+
+        {toast ? (
+          <ToastNotice message={toast.message} tone={toast.tone} />
+        ) : null}
+      </div>
+    );
   }
 
   return (

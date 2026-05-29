@@ -275,11 +275,22 @@ test('authenticated demo supports the room creation to recap journey', async ({
     page.getByRole('heading', { name: '발로 듀오 구해요 플5 이상' }),
   ).toBeVisible();
 
-  await page
-    .getByPlaceholder('메시지를 입력하세요... (Enter로 전송)')
-    .fill('테스트 메시지');
+  await page.getByPlaceholder(/메시지를 입력하세요/).fill('테스트 메시지');
   await page.getByRole('button', { name: '전송' }).click();
   await expect(page.getByText('테스트 메시지')).toBeVisible();
+
+  if (testInfo.project.name === 'mobile') {
+    await page
+      .getByRole('button', { name: /메시지 작업 테스트 메시지/ })
+      .click();
+    await expect(page.getByRole('menuitem', { name: '신고' })).toBeVisible();
+    await page.getByRole('menuitem', { name: '신고' }).click();
+    await expect(page.getByText('메시지 신고가 접수됐어요')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: '멤버 목록 열기' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: '방 정보 열기' }).click();
+  }
 
   await page.getByRole('link', { name: '링크' }).click();
   await page.waitForURL('**/invite/A3K7QM', { timeout: 5000 });
@@ -289,6 +300,10 @@ test('authenticated demo supports the room creation to recap journey', async ({
 
   await page.getByRole('link', { name: /방 입장하기/ }).click();
   await page.waitForURL('**/room', { timeout: 5000 });
+
+  if (testInfo.project.name === 'mobile') {
+    await page.getByRole('button', { name: '방 정보 열기' }).click();
+  }
 
   await page.getByRole('button', { name: '방 종료' }).click();
   const closeDialog = page.getByRole('dialog');
