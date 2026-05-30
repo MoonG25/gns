@@ -1,6 +1,6 @@
 # M1 Checklist
 
-Status snapshot for the primitive milestone defined in `design_handoff_gns/docs/02-build-order.md`.
+Status snapshot for the primitive milestone defined in `design-handoff/docs/02-build-order.md`.
 
 ## Acceptance Criteria
 

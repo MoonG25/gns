@@ -1,0 +1,2672 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>GNS · Engineering Handoff</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+  :root {
+    --bg: #f4f4f5;
+    --paper: #fafafa;
+    --paper-hi: #ffffff;
+    --paper-2: #e4e4e7;
+    --line: #18181b;
+    --line-2: rgba(24,24,27,0.10);
+    --line-3: rgba(24,24,27,0.05);
+    --ink: #09090b;
+    --ink-2: #3f3f46;
+    --ink-3: #71717a;
+    --ink-4: #a1a1aa;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --success: #10b981;
+    --accent: #c4452e;
+    --ops: #6240c8;
+    --info: #2563eb;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', system-ui, sans-serif;
+    font-size: 13.5px;
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  body {
+    background-image:
+      repeating-linear-gradient(0deg, var(--line-3) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, var(--line-3) 0 1px, transparent 1px 28px);
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; font-feature-settings: 'ss03','zero','cv02'; }
+  .caps { text-transform: uppercase; letter-spacing: 0.12em; }
+  .display { font-family: 'Space Grotesk', sans-serif; font-weight: 600; letter-spacing: -0.01em; }
+  a { color: inherit; text-decoration: none; }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 0.92em; }
+  code.k { color: var(--accent); }
+  .ink-3 { color: var(--ink-3); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 0;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ─── TOC sidebar ─── */
+  aside.toc {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    padding: 40px 28px 40px 40px;
+    border-right: 1px solid var(--line-2);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(6px);
+    overflow-y: auto;
+  }
+  aside.toc .brand {
+    border-top: 2px solid var(--ink);
+    padding-top: 12px;
+    margin-bottom: 28px;
+  }
+  aside.toc .brand .name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  aside.toc .brand .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+  aside.toc .toc-h {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--ink-4);
+    text-transform: uppercase;
+    margin: 0 0 10px;
+  }
+  aside.toc ol {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  aside.toc ol li a {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 8px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    align-items: baseline;
+    border-left: 2px solid transparent;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  aside.toc ol li a:hover {
+    background: var(--paper);
+    color: var(--ink);
+    border-left-color: var(--ink);
+  }
+  aside.toc ol li a .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.06em;
+  }
+  aside.toc .legal {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--line-2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+    line-height: 1.7;
+  }
+
+  /* ─── Content area ─── */
+  main {
+    padding: 40px 56px 120px;
+    min-width: 0;
+  }
+
+  /* ─── Document header ─── */
+  header.doc {
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+    margin-bottom: 36px;
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  header.doc .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  header.doc .meta strong { color: var(--ink); font-weight: 600; }
+  header.doc .spacer { flex: 1; }
+
+  h1.doctitle {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 56px;
+    line-height: 1.0;
+    letter-spacing: -0.025em;
+    margin: 0 0 12px;
+  }
+  h1.doctitle .dim { color: var(--ink-3); font-weight: 400; }
+  .lede {
+    font-size: 15px;
+    color: var(--ink-2);
+    max-width: 760px;
+    margin: 0 0 36px;
+    line-height: 1.6;
+  }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  /* ─── Quick facts band ─── */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border: 1px solid var(--ink);
+    margin-bottom: 56px;
+    background: var(--paper);
+  }
+  .facts .cell {
+    padding: 16px 18px;
+    border-right: 1px solid var(--line-2);
+  }
+  .facts .cell:last-child { border-right: none; }
+  .facts .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+  .facts .val {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .facts .val.mono { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0; }
+
+  /* ─── Sections ─── */
+  section.s {
+    margin-bottom: 80px;
+    scroll-margin-top: 24px;
+  }
+  section.s > .sh {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 28px;
+  }
+  section.s > .sh .ix {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.18em;
+  }
+  section.s > .sh h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 28px;
+    margin: 0;
+    letter-spacing: -0.015em;
+  }
+  section.s > .sh .hint {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  section.s > .intro {
+    font-size: 13.5px;
+    color: var(--ink-2);
+    max-width: 760px;
+    margin: -12px 0 24px;
+    line-height: 1.6;
+  }
+  section.s > .intro strong { color: var(--ink); font-weight: 600; }
+
+  h3.sub {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 28px 0 12px;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  h3.sub .tagline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  /* ─── Code blocks ─── */
+  pre.code {
+    margin: 0 0 16px;
+    padding: 18px 22px;
+    background: var(--paper-hi);
+    border: 1px solid var(--line-2);
+    border-left: 3px solid var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.62;
+    color: var(--ink);
+    overflow-x: auto;
+    white-space: pre;
+    tab-size: 2;
+  }
+  pre.code.dark {
+    background: var(--ink);
+    color: #e4e4e7;
+    border-left-color: var(--accent);
+  }
+  pre.code .c { color: var(--ink-3); font-style: italic; }
+  pre.code .kw { color: var(--accent); font-weight: 600; }
+  pre.code .st { color: var(--info); }
+  pre.code .ty { color: var(--ops); }
+  pre.code .nu { color: var(--success); }
+  pre.code.dark .c { color: #a1a1aa; }
+  pre.code.dark .kw { color: #ff8a73; }
+  pre.code.dark .st { color: #93c5fd; }
+  pre.code.dark .ty { color: #c4b5fd; }
+  pre.code.dark .nu { color: #6ee7b7; }
+
+  .codeblock-h {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 6px 0;
+    margin-top: 16px;
+  }
+  .codeblock-h .file { color: var(--ink); font-weight: 600; }
+
+  /* ─── Tables ─── */
+  table.t {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+    background: var(--paper);
+    border: 1px solid var(--line-2);
+  }
+  table.t th, table.t td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-3);
+    border-right: 1px solid var(--line-3);
+    vertical-align: top;
+  }
+  table.t th:last-child, table.t td:last-child { border-right: none; }
+  table.t thead th {
+    background: var(--paper-hi);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 600;
+    border-bottom: 1px solid var(--ink);
+  }
+  table.t tbody tr:last-child td { border-bottom: none; }
+  table.t code {
+    font-size: 11.5px;
+    background: var(--paper-2);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+  table.t code.method { font-weight: 600; padding: 2px 6px; }
+  table.t code.method.GET    { background: color-mix(in srgb, var(--info) 14%, var(--paper-2));    color: var(--info); }
+  table.t code.method.POST   { background: color-mix(in srgb, var(--success) 16%, var(--paper-2)); color: #047857; }
+  table.t code.method.PATCH  { background: color-mix(in srgb, var(--warn) 18%, var(--paper-2));    color: #b45309; }
+  table.t code.method.DELETE { background: color-mix(in srgb, var(--danger) 14%, var(--paper-2));  color: var(--danger); }
+  table.t code.method.PUT    { background: color-mix(in srgb, var(--ops) 14%, var(--paper-2));     color: var(--ops); }
+  table.t .desc { color: var(--ink-2); }
+  table.t .nowrap { white-space: nowrap; }
+
+  /* ─── Card grids ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line-2); background: var(--paper); }
+  .grid-2 > .cell {
+    padding: 14px 16px;
+    border-right: 1px solid var(--line-3);
+    border-bottom: 1px solid var(--line-3);
+  }
+  .grid-2 > .cell:nth-child(2n) { border-right: none; }
+  .grid-2 > .cell:nth-last-child(-n+2) { border-bottom: none; }
+
+  /* ─── Pill / tag ─── */
+  .pill {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+    line-height: 1.4;
+    vertical-align: middle;
+  }
+  .pill.required { color: var(--accent); }
+  .pill.optional { color: var(--ink-3); }
+  .pill.deprecated { color: var(--danger); text-decoration: line-through; }
+  .pill.solid {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .pill.success { background: var(--success); color: var(--paper); border-color: var(--success); }
+  .pill.warn { background: var(--warn); color: #000; border-color: var(--warn); }
+  .pill.danger { background: var(--danger); color: var(--paper); border-color: var(--danger); }
+  .pill.ops { background: var(--ops); color: var(--paper); border-color: var(--ops); }
+
+  /* ─── Callout ─── */
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 4%, var(--paper));
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .callout.warn { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 8%, var(--paper)); }
+  .callout.ok { border-left-color: var(--success); background: color-mix(in srgb, var(--success) 4%, var(--paper)); }
+  .callout strong { color: var(--ink); }
+  .callout .h {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  /* ─── Diagram canvas ─── */
+  .diagram {
+    background: var(--paper);
+    border: 1px solid var(--line-2);
+    padding: 24px 24px 18px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+  }
+  .diagram .dh {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .diagram .dh .title { color: var(--ink); font-weight: 600; }
+  .diagram svg { display: block; max-width: 100%; height: auto; }
+  .diagram .legend {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-3);
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .diagram .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .diagram .legend .sw {
+    width: 14px; height: 10px; display: inline-block;
+    border: 1px solid var(--ink);
+  }
+
+  /* ─── Component spec card ─── */
+  .spec {
+    border: 1px solid var(--line-2);
+    background: var(--paper);
+    margin-bottom: 24px;
+  }
+  .spec .spec-h {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line-2);
+    background: var(--paper-hi);
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .spec .spec-h .name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+  }
+  .spec .spec-h .path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .spec .spec-h .one-liner {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-left: auto;
+  }
+  .spec .spec-body {
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+  }
+  .spec .col h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 8px;
+  }
+  .spec table.t { font-size: 11.5px; }
+  .spec table.t th, .spec table.t td { padding: 6px 9px; }
+
+  /* ─── Permission matrix ─── */
+  table.matrix th, table.matrix td { text-align: center; }
+  table.matrix td:first-child, table.matrix th:first-child { text-align: left; }
+  table.matrix .yes { color: var(--success); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  table.matrix .no  { color: var(--ink-4); font-family: 'JetBrains Mono', monospace; }
+  table.matrix .gated {
+    color: var(--warn);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  table.matrix .L1 { background: color-mix(in srgb, var(--info) 8%, var(--paper-hi)); }
+  table.matrix .L2 { background: color-mix(in srgb, var(--ops) 8%, var(--paper-hi)); }
+  table.matrix .L3 { background: color-mix(in srgb, var(--danger) 8%, var(--paper-hi)); }
+
+  /* ─── Token export tabs ─── */
+  .tabs {
+    border: 1px solid var(--line-2);
+    background: var(--paper);
+    margin-bottom: 24px;
+  }
+  .tabs .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--line-2);
+    background: var(--paper-hi);
+  }
+  .tabs .tab-bar .tab {
+    padding: 12px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border-right: 1px solid var(--line-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .tabs .tab-bar .tab.on {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .tabs .tab-bar .spacer { flex: 1; border-right: 1px solid var(--line-2); }
+  .tabs .tab-bar .meta {
+    padding: 12px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .tabs .panel { display: none; padding: 0; }
+  .tabs .panel.on { display: block; }
+  .tabs .panel pre.code { margin: 0; border: none; border-left: none; }
+
+  /* ─── Footer ─── */
+  footer.foot {
+    border-top: 2px solid var(--ink);
+    padding-top: 20px;
+    margin-top: 40px;
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  footer.foot .item {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+  }
+  footer.foot .item strong { color: var(--ink); font-weight: 600; }
+
+  /* Anchor target highlight */
+  section.s:target > .sh h2 { color: var(--accent); }
+
+  /* Misc helpers */
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .stack { display: flex; flex-direction: column; gap: 6px; }
+  .swatch-line {
+    display: inline-block;
+    width: 18px; height: 12px;
+    vertical-align: middle;
+    border: 1px solid var(--line);
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ─── TOC ─── -->
+  <aside class="toc">
+    <div class="brand">
+      <div class="name">GNS</div>
+      <div class="sub">Engineering Handoff</div>
+    </div>
+
+    <div class="toc-h">목차</div>
+    <ol>
+      <li><a href="#s1"><span class="num mono">01</span><span>데이터 모델</span></a></li>
+      <li><a href="#s2"><span class="num mono">02</span><span>REST API 계약</span></a></li>
+      <li><a href="#s3"><span class="num mono">03</span><span>WebSocket 이벤트</span></a></li>
+      <li><a href="#s4"><span class="num mono">04</span><span>상태 전이</span></a></li>
+      <li><a href="#s5"><span class="num mono">05</span><span>에러 코드</span></a></li>
+      <li><a href="#s6"><span class="num mono">06</span><span>디자인 토큰</span></a></li>
+      <li><a href="#s7"><span class="num mono">07</span><span>컴포넌트 명세</span></a></li>
+      <li><a href="#s8"><span class="num mono">08</span><span>권한 매트릭스</span></a></li>
+      <li><a href="#s9"><span class="num mono">09</span><span>환경 · 외부 의존성</span></a></li>
+      <li><a href="#s10"><span class="num mono">10</span><span>반응형 시스템</span></a></li>
+    </ol>
+
+    <div class="toc-h">관련 문서</div>
+    <ol>
+      <li><a href="GNS Index.html"><span class="num mono">↗</span><span>프로젝트 인덱스</span></a></li>
+      <li><a href="GNS Prototype.html"><span class="num mono">↗</span><span>인터랙티브 시연</span></a></li>
+      <li><a href="GNS Design System.html"><span class="num mono">↗</span><span>디자인 시스템</span></a></li>
+      <li><a href="GNS All Screens.html"><span class="num mono">↗</span><span>전체 화면 카탈로그</span></a></li>
+      <li><a href="GNS Ops Console.html"><span class="num mono">↗</span><span>운영자 콘솔</span></a></li>
+    </ol>
+
+    <div class="legal">
+      v1.1 · 2026-05-26<br>
+      KR · 반응형 웹<br>
+      Lang: ko (UI) / en (code)
+    </div>
+  </aside>
+
+  <!-- ─── Main ─── -->
+  <main>
+
+    <!-- ─── Header ─── -->
+    <header class="doc">
+      <div class="meta"><strong>GNS</strong> · ENGINEERING HANDOFF</div>
+      <div class="meta">DOC v1.1 · + RESPONSIVE</div>
+      <div class="spacer"></div>
+      <div class="meta">FOR · BACKEND / FRONTEND / OPS</div>
+      <div class="meta">2026-05-26</div>
+    </header>
+
+    <h1 class="doctitle">
+      엔지니어 핸드오프. <span class="dim">첫날 읽고 바로 짠다.</span>
+    </h1>
+    <p class="lede">
+      디자인 단계가 끝났어요. 이 문서는 <strong>엔지니어가 GNS를 구현하기 위해 알아야 할 모든 계약</strong>을 한 곳에 모은 핸드오프 패키지입니다. 데이터 모델, REST 엔드포인트, WebSocket 이벤트, 상태 전이, 에러 코드, 디자인 토큰, 컴포넌트, 권한, 외부 의존성, 반응형 시스템. <strong>반응형 웹 (mobile · tablet · desktop) · 한국어 정본 · 코드는 영어.</strong> 모호한 점은 디자인 산출물(좌측 패널)로 cross-reference 가능합니다.
+    </p>
+
+    <div class="facts">
+      <div class="cell">
+        <div class="lbl">대상 플랫폼</div>
+        <div class="val">반응형 웹</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">최소 브라우저</div>
+        <div class="val mono">Chrome 120+</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">언어</div>
+        <div class="val">ko-KR <span class="ink-3 mono" style="font-size:11px;">(primary)</span></div>
+      </div>
+      <div class="cell">
+        <div class="lbl">API 베이스</div>
+        <div class="val mono">api.gns.gg/v1</div>
+      </div>
+      <div class="cell">
+        <div class="lbl">실시간</div>
+        <div class="val mono">WSS</div>
+      </div>
+    </div>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §1 데이터 모델 ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s1">
+      <div class="sh">
+        <span class="ix">01</span>
+        <h2>데이터 모델</h2>
+        <span class="hint">TypeScript · 정본</span>
+      </div>
+      <p class="intro">
+        모든 API 응답과 WebSocket 페이로드는 이 타입을 따릅니다. ID는 <code>nanoid(12)</code>를 기본으로 하고, 시각은 모두 <strong>ISO 8601 UTC</strong>(<code>"2026-05-26T07:33:00Z"</code>)로 직렬화합니다. 클라이언트에서 KST 변환은 표시 직전에만.
+      </p>
+
+      <h3 class="sub">User <span class="tagline">정본 — 모든 다른 엔티티가 참조</span></h3>
+<pre class="code dark"><span class="kw">interface</span> <span class="ty">User</span> {
+  <span class="c">// Identity</span>
+  id: <span class="ty">string</span>;                  <span class="c">// "u_aB3xQ9p7kLmN"</span>
+  nickname: <span class="ty">string</span>;            <span class="c">// 2–16자, 한글/영문/숫자/_</span>
+  avatarUrl: <span class="ty">string</span> | <span class="kw">null</span>;     <span class="c">// CDN URL, 256×256 webp</span>
+  avatarColor: <span class="ty">string</span>;         <span class="c">// hex, 닉네임 머리글자 fallback</span>
+  bio: <span class="ty">string</span> | <span class="kw">null</span>;           <span class="c">// max 140</span>
+
+  <span class="c">// Auth</span>
+  providers: <span class="ty">Provider</span>[];        <span class="c">// 최소 1개 (1차 로그인 수단)</span>
+  email: <span class="ty">string</span> | <span class="kw">null</span>;         <span class="c">// 선택 — 신고 응답 수신용</span>
+  emailVerified: <span class="ty">boolean</span>;
+  ageVerified: <span class="ty">boolean</span>;          <span class="c">// 만 14세 이상 동의</span>
+
+  <span class="c">// Status</span>
+  status: <span class="st">'active'</span> | <span class="st">'suspended'</span> | <span class="st">'banned'</span> | <span class="st">'deleted'</span>;
+  suspensionEndsAt: <span class="ty">string</span> | <span class="kw">null</span>;  <span class="c">// suspended일 때만</span>
+
+  <span class="c">// Preferences (default off — 권한 명시 동의)</span>
+  pushOptIn: <span class="ty">boolean</span>;
+  marketingOptIn: <span class="ty">boolean</span>;
+  interestedGameIds: <span class="ty">string</span>[];   <span class="c">// 관심 게임 ≤ 20</span>
+
+  <span class="c">// Linked game IDs (Steam/Riot 등 — 인증된 핸들)</span>
+  gameAccounts: <span class="ty">GameAccount</span>[];
+
+  <span class="c">// Counters (denormalized — write-back 캐시)</span>
+  roomsHosted: <span class="ty">number</span>;
+  roomsJoined: <span class="ty">number</span>;
+  reportsFiled: <span class="ty">number</span>;
+  reportsAgainst: <span class="ty">number</span>;        <span class="c">// L1 이상만 응답에 포함</span>
+
+  createdAt: <span class="ty">string</span>;
+  lastActiveAt: <span class="ty">string</span>;
+}
+
+<span class="kw">interface</span> <span class="ty">Provider</span> {
+  kind: <span class="st">'discord'</span> | <span class="st">'google'</span> | <span class="st">'steam'</span>;
+  providerId: <span class="ty">string</span>;            <span class="c">// 외부 시스템 ID, 노출 X</span>
+  linkedAt: <span class="ty">string</span>;
+  isPrimary: <span class="ty">boolean</span>;            <span class="c">// 마지막 남은 provider는 해제 불가</span>
+}
+
+<span class="kw">interface</span> <span class="ty">GameAccount</span> {
+  gameId: <span class="ty">string</span>;                <span class="c">// "lol", "valorant", "steam"</span>
+  handle: <span class="ty">string</span>;                <span class="c">// "Faker#KR1"</span>
+  verifiedAt: <span class="ty">string</span> | <span class="kw">null</span>;
+  visibility: <span class="st">'public'</span> | <span class="st">'roommates'</span> | <span class="st">'private'</span>;
+}</pre>
+
+      <h3 class="sub">Room <span class="tagline">생애주기: recruiting → full → closed</span></h3>
+<pre class="code dark"><span class="kw">interface</span> <span class="ty">Room</span> {
+  id: <span class="ty">string</span>;                    <span class="c">// "r_kQ7mR2vN8pXw"</span>
+  code: <span class="ty">string</span>;                  <span class="c">// 6자 영숫자, 비공개방 입장 코드</span>
+
+  <span class="c">// Catalog</span>
+  gameId: <span class="ty">string</span>;                <span class="c">// 158K+ 카탈로그 중 1, 변경 불가</span>
+  gameName: <span class="ty">string</span>;              <span class="c">// denormalized, 표시용</span>
+
+  <span class="c">// Editable by host (게임은 제외)</span>
+  title: <span class="ty">string</span>;                 <span class="c">// max 40자</span>
+  description: <span class="ty">string</span>;           <span class="c">// max 200자, plain text</span>
+  capacity: <span class="ty">number</span>;              <span class="c">// 2–10, 현재 인원 ≤ 새 capacity</span>
+  visibility: <span class="st">'public'</span> | <span class="st">'private'</span>;
+
+  <span class="c">// State machine — 자세한 전이는 §4 참조</span>
+  state: <span class="st">'recruiting'</span> | <span class="st">'full'</span> | <span class="st">'closed'</span>;
+  closedReason: <span class="st">'host_ended'</span> | <span class="st">'expired'</span> | <span class="st">'host_left'</span>
+              | <span class="st">'moderation'</span> | <span class="kw">null</span>;
+
+  <span class="c">// Membership</span>
+  hostId: <span class="ty">string</span>;                 <span class="c">// User.id</span>
+  members: <span class="ty">RoomMember</span>[];          <span class="c">// host 포함</span>
+  bannedUserIds: <span class="ty">string</span>[];        <span class="c">// 강퇴된 유저는 재입장 차단</span>
+
+  <span class="c">// Time anchors</span>
+  createdAt: <span class="ty">string</span>;
+  recruitedUntil: <span class="ty">string</span>;        <span class="c">// 모집 마감 ≤ +6h</span>
+  expiresAt: <span class="ty">string</span>;             <span class="c">// = createdAt + 24h, 자동 종료</span>
+  closedAt: <span class="ty">string</span> | <span class="kw">null</span>;
+}
+
+<span class="kw">interface</span> <span class="ty">RoomMember</span> {
+  userId: <span class="ty">string</span>;
+  role: <span class="st">'host'</span> | <span class="st">'member'</span>;
+  joinedAt: <span class="ty">string</span>;
+  isConnected: <span class="ty">boolean</span>;          <span class="c">// WS 연결 상태</span>
+  lastSeenAt: <span class="ty">string</span>;            <span class="c">// 마지막 ping</span>
+}</pre>
+
+      <div class="callout warn">
+        <div class="h">불변 필드</div>
+        <code>Room.gameId</code>, <code>Room.code</code>, <code>Room.hostId</code>(=방장 양도 미지원), <code>Room.createdAt</code> 은 생성 후 변경 불가. <code>PATCH /rooms/:id</code> 에서 시도 시 <code>GNS-ROOM-0030</code> 반환.
+      </div>
+
+      <h3 class="sub">Message <span class="tagline">방 채팅, append-only</span></h3>
+<pre class="code dark"><span class="kw">interface</span> <span class="ty">Message</span> {
+  id: <span class="ty">string</span>;                    <span class="c">// "m_..."</span>
+  roomId: <span class="ty">string</span>;
+  senderId: <span class="ty">string</span>;               <span class="c">// 'system' for 시스템 메시지</span>
+  kind: <span class="st">'text'</span> | <span class="st">'system'</span>;
+  body: <span class="ty">string</span>;                  <span class="c">// max 500자, plain text (URL auto-link 클라 단)</span>
+  sentAt: <span class="ty">string</span>;
+
+  <span class="c">// Moderation</span>
+  isHidden: <span class="ty">boolean</span>;              <span class="c">// 운영자가 숨김 처리 시 true</span>
+  reportedBy: <span class="ty">string</span>[];           <span class="c">// User.id[], 표시 안 함</span>
+}
+
+<span class="c">// 시스템 메시지 body 예시:</span>
+<span class="c">//  "{nickname}님이 입장했어요"</span>
+<span class="c">//  "{nickname}님이 강퇴되었어요"</span>
+<span class="c">//  "방장이 방을 종료했어요"</span></pre>
+
+      <h3 class="sub">Report &amp; Sanction <span class="tagline">신고 → 검토 → 제재</span></h3>
+<pre class="code dark"><span class="kw">interface</span> <span class="ty">Report</span> {
+  id: <span class="ty">string</span>;                    <span class="c">// "rep_..."</span>
+  reporterId: <span class="ty">string</span>;
+  targetUserId: <span class="ty">string</span>;
+  roomId: <span class="ty">string</span> | <span class="kw">null</span>;        <span class="c">// 방 안에서 신고했을 때만</span>
+  targetMessageId: <span class="ty">string</span> | <span class="kw">null</span>; <span class="c">// 메시지 신고일 때만</span>
+
+  category: <span class="st">'spam'</span> | <span class="st">'abuse'</span> | <span class="st">'impersonation'</span>
+          | <span class="st">'external_trade'</span> | <span class="st">'minor'</span> | <span class="st">'other'</span>;
+  reason: <span class="ty">string</span>;                <span class="c">// reporter가 작성, max 500</span>
+
+  <span class="c">// Triage</span>
+  status: <span class="st">'open'</span> | <span class="st">'investigating'</span> | <span class="st">'resolved'</span> | <span class="st">'dismissed'</span>;
+  assignedTo: <span class="ty">string</span> | <span class="kw">null</span>;   <span class="c">// Operator.id, L1+</span>
+  evidence: <span class="ty">EvidenceTag</span>[];       <span class="c">// 자동 분류 + 운영자 추가</span>
+  resolution: <span class="ty">Resolution</span> | <span class="kw">null</span>;
+
+  filedAt: <span class="ty">string</span>;
+  resolvedAt: <span class="ty">string</span> | <span class="kw">null</span>;
+}
+
+<span class="kw">interface</span> <span class="ty">EvidenceTag</span> {
+  kind: <span class="st">'message'</span> | <span class="st">'screenshot'</span> | <span class="st">'note'</span>;
+  refId: <span class="ty">string</span>;                 <span class="c">// Message.id / 첨부 ID / null</span>
+  label: <span class="ty">string</span>;                 <span class="c">// 자동 태그: "욕설", "외부거래 의심" 등</span>
+  addedBy: <span class="ty">string</span>;                <span class="c">// 'system' 또는 Operator.id</span>
+}
+
+<span class="kw">interface</span> <span class="ty">Resolution</span> {
+  outcome: <span class="st">'no_action'</span> | <span class="st">'warning'</span> | <span class="st">'sanction'</span>;
+  sanctionId: <span class="ty">string</span> | <span class="kw">null</span>;
+  reporterNote: <span class="ty">string</span>;          <span class="c">// 신고자에게 알림으로 전달</span>
+  internalNote: <span class="ty">string</span>;          <span class="c">// 감사 로그용, 사용자 비공개</span>
+}
+
+<span class="kw">interface</span> <span class="ty">Sanction</span> {
+  id: <span class="ty">string</span>;                    <span class="c">// "san_..."</span>
+  userId: <span class="ty">string</span>;
+  kind: <span class="st">'warning'</span> | <span class="st">'chat_mute'</span> | <span class="st">'suspension'</span> | <span class="st">'ban'</span>;
+  reason: <span class="ty">string</span>;                <span class="c">// 사용자에게도 표시</span>
+  policyRefs: <span class="ty">string</span>[];           <span class="c">// "community-1.2", "youth-3"</span>
+
+  startsAt: <span class="ty">string</span>;
+  endsAt: <span class="ty">string</span> | <span class="kw">null</span>;         <span class="c">// null = 영구 (ban만)</span>
+
+  issuedBy: <span class="ty">string</span>;               <span class="c">// Operator.id</span>
+  appealableUntil: <span class="ty">string</span> | <span class="kw">null</span>;
+  appealStatus: <span class="st">'none'</span> | <span class="st">'pending'</span> | <span class="st">'rejected'</span> | <span class="st">'accepted'</span>;
+}</pre>
+
+      <h3 class="sub">Announcement &amp; Maintenance <span class="tagline">운영 공지</span></h3>
+<pre class="code dark"><span class="kw">interface</span> <span class="ty">Announcement</span> {
+  id: <span class="ty">string</span>;                    <span class="c">// "ann_..."</span>
+  kind: <span class="st">'notice'</span> | <span class="st">'patch'</span> | <span class="st">'event'</span> | <span class="st">'policy_update'</span>;
+  title: <span class="ty">string</span>;
+  body: <span class="ty">string</span>;                  <span class="c">// markdown subset</span>
+  pinned: <span class="ty">boolean</span>;
+  publishedAt: <span class="ty">string</span>;
+  publishedBy: <span class="ty">string</span>;            <span class="c">// Operator.id</span>
+
+  <span class="c">// Banner display (lobby/loginlater 노출)</span>
+  banner: {
+    show: <span class="ty">boolean</span>;
+    severity: <span class="st">'info'</span> | <span class="st">'warn'</span> | <span class="st">'critical'</span>;
+    showUntil: <span class="ty">string</span>;
+  } | <span class="kw">null</span>;
+}
+
+<span class="kw">interface</span> <span class="ty">Maintenance</span> {
+  id: <span class="ty">string</span>;
+  kind: <span class="st">'scheduled'</span> | <span class="st">'emergency'</span>;
+  startsAt: <span class="ty">string</span>;
+  endsAt: <span class="ty">string</span>;
+  reason: <span class="ty">string</span>;                <span class="c">// 한국어, 사용자 노출</span>
+  scope: (<span class="st">'all'</span> | <span class="st">'lobby'</span> | <span class="st">'rooms'</span> | <span class="st">'auth'</span>)[];
+}</pre>
+
+      <h3 class="sub">SupportTicket <span class="tagline">1:1 문의 · 제재 이의신청 공식 입구</span></h3>
+<pre class="code dark"><span class="kw">interface</span> <span class="ty">SupportTicket</span> {
+  id: <span class="ty">string</span>;
+  userId: <span class="ty">string</span>;
+  category: <span class="st">'account_recovery'</span> | <span class="st">'sanction_appeal'</span>
+          | <span class="st">'bug_report'</span> | <span class="st">'other'</span>;
+  subject: <span class="ty">string</span>;                <span class="c">// max 60</span>
+  body: <span class="ty">string</span>;                   <span class="c">// max 2000</span>
+  attachments: <span class="ty">string</span>[];          <span class="c">// CDN URL[], max 5</span>
+  status: <span class="st">'open'</span> | <span class="st">'replied'</span> | <span class="st">'closed'</span>;
+  filedAt: <span class="ty">string</span>;
+  replies: <span class="ty">SupportReply</span>[];
+}</pre>
+
+    </section>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §2 REST API ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s2">
+      <div class="sh">
+        <span class="ix">02</span>
+        <h2>REST API 계약</h2>
+        <span class="hint">api.gns.gg/v1</span>
+      </div>
+      <p class="intro">
+        모든 요청은 <code>Authorization: Bearer &lt;jwt&gt;</code> 헤더 필수(공개 엔드포인트 제외). <strong>JWT는 30분 access + 30일 refresh</strong>; 만료 직전 자동 갱신은 클라이언트에서 처리. 401을 받으면 refresh 1회 시도 후 실패 시 로그인 화면. 모든 응답은 <code>application/json; charset=utf-8</code>, 에러는 §5의 통일된 봉투 사용.
+      </p>
+
+      <div class="callout">
+        <div class="h">공통 헤더</div>
+        <div class="stack" style="gap:4px; margin-top:6px;">
+          <div><code class="k">Authorization:</code> <code>Bearer &lt;access_jwt&gt;</code> — 인증 필요한 모든 엔드포인트</div>
+          <div><code class="k">X-Client-Version:</code> <code>web@1.0.0</code> — 호환성 게이팅</div>
+          <div><code class="k">X-Request-Id:</code> <code>nanoid(16)</code> — 클라이언트 생성, 서버 로그/응답 헤더에 echo</div>
+          <div><code class="k">Accept-Language:</code> <code>ko-KR</code> — 에러 메시지 로케일</div>
+        </div>
+      </div>
+
+      <h3 class="sub">Auth <span class="tagline">/auth/*</span></h3>
+      <table class="t">
+        <thead>
+          <tr>
+            <th style="width:78px;">Method</th>
+            <th style="width:300px;">Path</th>
+            <th style="width:80px;">Auth</th>
+            <th>설명</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="method GET">GET</code></td><td><code>/auth/providers</code></td><td><span class="pill optional">PUBLIC</span></td><td class="desc">활성화된 OAuth provider 목록 + 각 로그인 URL.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/auth/callback/:provider</code></td><td><span class="pill optional">PUBLIC</span></td><td class="desc">OAuth redirect_uri. <code>?code=…&amp;state=…</code> 수신, 내부적으로 토큰 교환 후 <code>{ accessJwt, refreshJwt, isNewUser }</code> 반환.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/auth/consent</code></td><td><span class="pill required">REQ</span></td><td class="desc">약관 동의 제출. <code>isNewUser</code>인 동안 필수. 미동의 시 다른 엔드포인트 403.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/auth/refresh</code></td><td><span class="pill optional">REFRESH</span></td><td class="desc">refresh JWT로 새 access JWT 발급. refresh도 회전.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/auth/logout</code></td><td><span class="pill required">REQ</span></td><td class="desc">현재 디바이스의 refresh 무효화. 다른 디바이스는 유지.</td></tr>
+          <tr><td><code class="method DELETE">DELETE</code></td><td><code>/auth/account</code></td><td><span class="pill required">REQ</span></td><td class="desc">회원 탈퇴. body로 사유 + 재확인 토큰. 법적 보존 데이터는 비식별화 후 30일 유지.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="codeblock-h">
+        <span><span class="file">POST /auth/consent</span> — 요청 / 응답</span>
+        <span>인증: access JWT (가입 직후)</span>
+      </div>
+<pre class="code"><span class="c">// REQUEST</span>
+{
+  <span class="st">"tos"</span>: <span class="kw">true</span>,           <span class="c">// 필수</span>
+  <span class="st">"privacy"</span>: <span class="kw">true</span>,       <span class="c">// 필수</span>
+  <span class="st">"age14"</span>: <span class="kw">true</span>,         <span class="c">// 필수 (만 14세 이상)</span>
+  <span class="st">"marketing"</span>: <span class="kw">false</span>,    <span class="c">// 선택</span>
+  <span class="st">"versions"</span>: { <span class="st">"tos"</span>: <span class="st">"2026-04-01"</span>, <span class="st">"privacy"</span>: <span class="st">"2026-04-01"</span> }
+}
+
+<span class="c">// 200 OK</span>
+{
+  <span class="st">"user"</span>: { <span class="c">/* User */</span> },
+  <span class="st">"nextStep"</span>: <span class="st">"onboarding"</span>   <span class="c">// "lobby" | "onboarding"</span>
+}
+
+<span class="c">// 400 — 필수 항목 미동의</span>
+{ <span class="st">"error"</span>: { <span class="st">"code"</span>: <span class="st">"GNS-AUTH-0011"</span>, <span class="st">"message"</span>: <span class="st">"필수 약관에 동의해 주세요"</span> } }</pre>
+
+      <h3 class="sub">Rooms <span class="tagline">/rooms/*</span></h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:78px;">Method</th><th style="width:340px;">Path</th><th style="width:80px;">Auth</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="method GET">GET</code></td><td><code>/rooms?game=&amp;capacity=&amp;sort=&amp;cursor=</code></td><td><span class="pill required">REQ</span></td><td class="desc">로비 목록. cursor 페이지네이션(20개/page). 차단 관계 자동 필터.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/rooms/search?q=&amp;cursor=</code></td><td><span class="pill required">REQ</span></td><td class="desc">제목/호스트 키워드 검색. 0건일 때도 200 + 빈 배열.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/rooms</code></td><td><span class="pill required">REQ</span></td><td class="desc">방 생성. 한도 초과 시 <code>GNS-ROOM-0020</code>. 응답에 <code>code</code> 포함.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/rooms/:id</code></td><td><span class="pill required">REQ</span></td><td class="desc">방 상세. 비공개방은 멤버 또는 code 보유자만.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/rooms/by-code/:code</code></td><td><span class="pill required">REQ</span></td><td class="desc">코드로 방 조회(미입장). 무효 코드는 <code>GNS-ROOM-0040</code>.</td></tr>
+          <tr><td><code class="method PATCH">PATCH</code></td><td><code>/rooms/:id</code></td><td><span class="pill required">HOST</span></td><td class="desc">제목 / 인원 / 설명 / 공개 여부 수정. game/code/host 불변.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/rooms/:id/join</code></td><td><span class="pill required">REQ</span></td><td class="desc">입장. 차단/강퇴 이력 있으면 차단. 입장 직후 WS 연결.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/rooms/:id/leave</code></td><td><span class="pill required">REQ</span></td><td class="desc">퇴장. 방장이 leave하면 방 자동 종료.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/rooms/:id/kick</code></td><td><span class="pill required">HOST</span></td><td class="desc">강퇴. body: <code>{ userId, reason? }</code>. 강퇴된 유저는 <code>bannedUserIds</code>에 추가.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/rooms/:id/close</code></td><td><span class="pill required">HOST</span></td><td class="desc">방 종료. 24h 자동 종료와 동일 효과.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/rooms/:id/messages?before=</code></td><td><span class="pill required">MEMBER</span></td><td class="desc">채팅 히스토리. WS 재연결 시 백필용.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="codeblock-h">
+        <span><span class="file">POST /rooms</span> — 방 생성</span>
+        <span>인증: access JWT</span>
+      </div>
+<pre class="code"><span class="c">// REQUEST</span>
+{
+  <span class="st">"gameId"</span>: <span class="st">"lol"</span>,
+  <span class="st">"title"</span>: <span class="st">"칼바람 1티어 한 판"</span>,
+  <span class="st">"description"</span>: <span class="st">"즐겜 환영, 욕설 X"</span>,
+  <span class="st">"capacity"</span>: <span class="nu">5</span>,
+  <span class="st">"visibility"</span>: <span class="st">"public"</span>
+}
+
+<span class="c">// 201 Created</span>
+{
+  <span class="st">"room"</span>: {
+    <span class="st">"id"</span>: <span class="st">"r_kQ7mR2vN8pXw"</span>,
+    <span class="st">"code"</span>: <span class="st">"K7M2VN"</span>,
+    <span class="st">"state"</span>: <span class="st">"recruiting"</span>,
+    <span class="st">"members"</span>: [{ <span class="st">"userId"</span>: <span class="st">"u_..."</span>, <span class="st">"role"</span>: <span class="st">"host"</span> }],
+    <span class="st">"expiresAt"</span>: <span class="st">"2026-05-27T07:33:00Z"</span>,
+    <span class="c">/* …나머지 Room 필드 */</span>
+  },
+  <span class="st">"wsToken"</span>: <span class="st">"ws_eyJhbGciOi…"</span>   <span class="c">// WS 연결 시 사용, 60s 유효</span>
+}
+
+<span class="c">// 429 — 한도 초과</span>
+{ <span class="st">"error"</span>: { <span class="st">"code"</span>: <span class="st">"GNS-ROOM-0020"</span>, <span class="st">"message"</span>: <span class="st">"24시간 내 방 생성 한도를 초과했어요"</span>,
+    <span class="st">"retryAfter"</span>: <span class="nu">3420</span> } }</pre>
+
+      <h3 class="sub">Users · Profile <span class="tagline">/users/* · /me/*</span></h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:78px;">Method</th><th style="width:340px;">Path</th><th style="width:80px;">Auth</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="method GET">GET</code></td><td><code>/me</code></td><td><span class="pill required">REQ</span></td><td class="desc">현재 로그인 사용자. 매 로드 시 호출.</td></tr>
+          <tr><td><code class="method PATCH">PATCH</code></td><td><code>/me</code></td><td><span class="pill required">REQ</span></td><td class="desc">닉네임/아바타/바이오 수정. 닉네임은 <code>/me/nickname/check</code> 선검증.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/me/nickname/check?value=</code></td><td><span class="pill required">REQ</span></td><td class="desc">중복·금지어·길이 검증. 200 + <code>{ ok, reason? }</code>.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/me/providers/connect/:provider</code></td><td><span class="pill required">REQ</span></td><td class="desc">소셜 추가 연결. OAuth 콜백과 동일 플로우.</td></tr>
+          <tr><td><code class="method DELETE">DELETE</code></td><td><code>/me/providers/:provider</code></td><td><span class="pill required">REQ</span></td><td class="desc">연결 해제. 마지막 남은 provider는 <code>GNS-AUTH-0030</code>.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/me/activity?cursor=</code></td><td><span class="pill required">REQ</span></td><td class="desc">참여/호스팅 방 이력. 90일 보존.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/me/blocks</code></td><td><span class="pill required">REQ</span></td><td class="desc">차단 목록.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/me/blocks</code></td><td><span class="pill required">REQ</span></td><td class="desc">차단 추가. body: <code>{ userId }</code>.</td></tr>
+          <tr><td><code class="method DELETE">DELETE</code></td><td><code>/me/blocks/:userId</code></td><td><span class="pill required">REQ</span></td><td class="desc">차단 해제.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/me/notifications?unread=</code></td><td><span class="pill required">REQ</span></td><td class="desc">알림 패널.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/me/notifications/read</code></td><td><span class="pill required">REQ</span></td><td class="desc">읽음 처리. body: <code>{ ids: string[] | "all" }</code>.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/users/:id</code></td><td><span class="pill required">REQ</span></td><td class="desc">타인 공개 프로필. <code>email</code>, <code>providers.providerId</code> 등 마스킹.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">Reports &amp; Support <span class="tagline">/reports · /support/*</span></h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:78px;">Method</th><th style="width:340px;">Path</th><th style="width:80px;">Auth</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="method POST">POST</code></td><td><code>/reports</code></td><td><span class="pill required">REQ</span></td><td class="desc">신고 접수. user/message 분기는 body로. 같은 대상 24h 중복 신고는 <code>GNS-REPORT-0010</code>.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/reports/mine</code></td><td><span class="pill required">REQ</span></td><td class="desc">내가 신고한 건의 상태(접수/검토/완료/반려).</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/support/tickets</code></td><td><span class="pill required">REQ</span></td><td class="desc">1:1 문의 작성. 첨부는 사전 발급 PUT URL로 업로드.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/support/tickets/mine</code></td><td><span class="pill required">REQ</span></td><td class="desc">내 문의 목록.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/support/tickets/:id</code></td><td><span class="pill required">REQ</span></td><td class="desc">단건 상세 + 답변 스레드.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">Announcements &amp; System <span class="tagline">/announcements · /system/*</span></h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:78px;">Method</th><th style="width:340px;">Path</th><th style="width:80px;">Auth</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="method GET">GET</code></td><td><code>/announcements?cursor=</code></td><td><span class="pill optional">PUBLIC</span></td><td class="desc">공지 목록 (배너 + 패치노트).</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/announcements/:id</code></td><td><span class="pill optional">PUBLIC</span></td><td class="desc">공지 상세.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/system/status</code></td><td><span class="pill optional">PUBLIC</span></td><td class="desc">현재 점검 상태. 200 + <code>{ status, maintenance?, banner? }</code>. 클라이언트는 5분마다 폴링.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/system/games?q=&amp;cursor=</code></td><td><span class="pill required">REQ</span></td><td class="desc">158K+ 게임 카탈로그 검색. 결과는 CDN에서 캐시.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">Ops Console <span class="tagline">/ops/* — 별도 도메인, 별도 토큰 발급</span></h3>
+      <p class="intro" style="margin: 0 0 12px;">
+        운영자 콘솔은 별도 origin(<code>ops.gns.gg</code>) 에서 사용. 동일 인증 시스템이지만 <strong>scope이 다른 토큰</strong>이 발급되고, 사용자 앱 JWT로는 어떤 ops 엔드포인트도 호출 불가.
+      </p>
+      <table class="t">
+        <thead>
+          <tr><th style="width:78px;">Method</th><th style="width:340px;">Path</th><th style="width:90px;">Min Level</th><th>설명</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code class="method GET">GET</code></td><td><code>/ops/reports?status=&amp;assignee=&amp;cursor=</code></td><td><span class="pill ops">L1</span></td><td class="desc">신고 큐.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/ops/reports/:id</code></td><td><span class="pill ops">L1</span></td><td class="desc">신고 상세 + 자동 분류 증거.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/ops/reports/:id/assign</code></td><td><span class="pill ops">L1</span></td><td class="desc">담당자 지정.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/ops/reports/:id/resolve</code></td><td><span class="pill ops">L1</span></td><td class="desc">처리 완료 + 결과 입력.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/ops/sanctions</code></td><td><span class="pill ops">L2</span></td><td class="desc">제재 발급. ban은 L3.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/ops/sanctions/:id/revoke</code></td><td><span class="pill ops">L3</span></td><td class="desc">제재 해제.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/ops/users/:id</code></td><td><span class="pill ops">L1</span></td><td class="desc">사용자 상세 (운영자 시점).</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/ops/announcements</code></td><td><span class="pill ops">L2</span></td><td class="desc">공지 발행.</td></tr>
+          <tr><td><code class="method POST">POST</code></td><td><code>/ops/maintenance</code></td><td><span class="pill ops">L3</span></td><td class="desc">점검 예약/시작.</td></tr>
+          <tr><td><code class="method GET">GET</code></td><td><code>/ops/audit?cursor=</code></td><td><span class="pill ops">L3</span></td><td class="desc">감사 로그.</td></tr>
+        </tbody>
+      </table>
+
+    </section>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §3 WebSocket ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s3">
+      <div class="sh">
+        <span class="ix">03</span>
+        <h2>WebSocket 이벤트 카탈로그</h2>
+        <span class="hint">wss://api.gns.gg/v1/ws</span>
+      </div>
+      <p class="intro">
+        방에 입장한 직후 단일 WebSocket 연결을 엽니다. 연결은 <strong>방당 1개 · 사용자당 동시 1개</strong>; 같은 사용자가 새 방에 입장하면 기존 연결은 끊기고 새 방의 WS만 활성. 모든 메시지는 <code>{"event": "...", "ts": "...", "data": {...}}</code> 포맷. 클라이언트는 <strong>20초마다 ping</strong>, 서버는 60초 ping 미응답 시 연결 종료.
+      </p>
+
+      <div class="callout">
+        <div class="h">연결 절차</div>
+        <div style="margin-top:6px;">
+          (1) <code>POST /rooms/:id/join</code> 응답의 <code>wsToken</code> 획득 (60s 유효)<br>
+          (2) <code>wss://api.gns.gg/v1/ws?token=&lt;wsToken&gt;</code> 로 연결<br>
+          (3) 성공 시 서버가 <code>connected</code> 이벤트로 멤버 스냅샷 + 마지막 메시지 ID 전송<br>
+          (4) 끊기면 클라이언트가 <code>?token=&amp;resumeFrom=&lt;lastMessageId&gt;</code> 로 재연결, 서버가 누락분 백필
+        </div>
+      </div>
+
+      <h3 class="sub">Server → Client 이벤트</h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:170px;">event</th><th style="width:90px;">방향</th><th>data 페이로드</th><th style="width:240px;">트리거</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>connected</code></td><td>S→C</td>
+            <td class="desc"><code>{ room: Room, lastMessageId: string | null }</code></td>
+            <td class="desc">WS 연결 성공 직후 1회.</td>
+          </tr>
+          <tr>
+            <td><code>member.joined</code></td><td>S→C</td>
+            <td class="desc"><code>{ member: RoomMember, user: PublicUser }</code></td>
+            <td class="desc">누군가 방에 입장.</td>
+          </tr>
+          <tr>
+            <td><code>member.left</code></td><td>S→C</td>
+            <td class="desc"><code>{ userId, reason: 'left' | 'kicked' | 'disconnected' }</code></td>
+            <td class="desc">방장 leave면 곧이어 <code>room.closed</code>.</td>
+          </tr>
+          <tr>
+            <td><code>member.presence</code></td><td>S→C</td>
+            <td class="desc"><code>{ userId, isConnected: boolean }</code></td>
+            <td class="desc">연결/끊김 토글. 30초 디바운스.</td>
+          </tr>
+          <tr>
+            <td><code>chat.message</code></td><td>S→C</td>
+            <td class="desc"><code>{ message: Message }</code></td>
+            <td class="desc">새 채팅. 본인이 보낸 것도 broadcast.</td>
+          </tr>
+          <tr>
+            <td><code>chat.hidden</code></td><td>S→C</td>
+            <td class="desc"><code>{ messageId, by: 'self_report' | 'moderation' }</code></td>
+            <td class="desc">메시지 숨김 처리.</td>
+          </tr>
+          <tr>
+            <td><code>room.updated</code></td><td>S→C</td>
+            <td class="desc"><code>{ patch: Partial&lt;Room&gt; }</code></td>
+            <td class="desc">방장이 정보 수정.</td>
+          </tr>
+          <tr>
+            <td><code>room.kicked</code></td><td>S→C</td>
+            <td class="desc"><code>{ reason?: string }</code></td>
+            <td class="desc">본인이 강퇴됨. 클라가 연결 종료 + "강퇴당함" 화면.</td>
+          </tr>
+          <tr>
+            <td><code>room.closed</code></td><td>S→C</td>
+            <td class="desc"><code>{ reason: Room.closedReason, recap?: { duration, memberIds } }</code></td>
+            <td class="desc">방 종료. 모든 클라 disconnect + recap 화면.</td>
+          </tr>
+          <tr>
+            <td><code>system.announcement</code></td><td>S→C</td>
+            <td class="desc"><code>{ announcement: Announcement }</code></td>
+            <td class="desc">운영 긴급 공지 broadcast.</td>
+          </tr>
+          <tr>
+            <td><code>error</code></td><td>S→C</td>
+            <td class="desc"><code>{ code: string, message: string }</code></td>
+            <td class="desc">처리 불가능한 server-side 오류. §5 참조.</td>
+          </tr>
+          <tr>
+            <td><code>pong</code></td><td>S→C</td>
+            <td class="desc"><code>{}</code></td>
+            <td class="desc">ping 응답.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">Client → Server 이벤트</h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:170px;">event</th><th style="width:90px;">방향</th><th>data 페이로드</th><th style="width:240px;">서버 동작</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>chat.send</code></td><td>C→S</td>
+            <td class="desc"><code>{ clientId: string, body: string }</code></td>
+            <td class="desc">밸리데이션 후 broadcast. <code>clientId</code>는 클라이언트 ack용.</td>
+          </tr>
+          <tr>
+            <td><code>chat.ack</code></td><td>S→C</td>
+            <td class="desc"><code>{ clientId, messageId, sentAt }</code></td>
+            <td class="desc">송신자에게만. 실패 시 <code>chat.failed</code>.</td>
+          </tr>
+          <tr>
+            <td><code>chat.typing</code></td><td>C→S</td>
+            <td class="desc"><code>{}</code></td>
+            <td class="desc">2초간 typing indicator broadcast. throttle 1.5s.</td>
+          </tr>
+          <tr>
+            <td><code>ping</code></td><td>C→S</td>
+            <td class="desc"><code>{}</code></td>
+            <td class="desc">하트비트. 20s 간격.</td>
+          </tr>
+          <tr>
+            <td><code>leave</code></td><td>C→S</td>
+            <td class="desc"><code>{}</code></td>
+            <td class="desc">정상 종료. <code>POST /rooms/:id/leave</code> 와 동일 효과.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">재연결 정책</h3>
+<pre class="code"><span class="c">// 클라이언트 재연결 알고리즘</span>
+<span class="kw">const</span> backoff = [1000, 2000, 4000, 8000, 15000];   <span class="c">// ms, max 15s</span>
+
+<span class="kw">function</span> reconnect(attempt = 0) {
+  <span class="kw">if</span> (attempt &gt;= <span class="nu">5</span>) {
+    showError(<span class="st">'GNS-WS-0030'</span>);                 <span class="c">// "재연결 실패. 다시 시도해 주세요."</span>
+    <span class="kw">return</span>;
+  }
+  setTimeout(<span class="kw">async</span> () =&gt; {
+    <span class="kw">const</span> { wsToken } = <span class="kw">await</span> fetch(<span class="st">`/rooms/${roomId}/join`</span>);
+    ws = <span class="kw">new</span> WebSocket(<span class="st">`wss://…/ws?token=${wsToken}&amp;resumeFrom=${lastMessageId}`</span>);
+    ws.onopen = () =&gt; { attempt = 0; };
+    ws.onclose = () =&gt; reconnect(attempt + 1);
+  }, backoff[attempt]);
+}</pre>
+
+      <div class="callout warn">
+        <div class="h">resumeFrom 의미</div>
+        클라이언트가 마지막으로 받은 <code>messageId</code>를 넘기면 서버는 그 이후의 <code>chat.message</code>와 <code>room.updated</code>만 백필합니다. <code>resumeFrom</code> 누락 시 백필 없이 현재 상태만 전송.
+      </div>
+
+    </section>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §4 상태 전이 ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s4">
+      <div class="sh">
+        <span class="ix">04</span>
+        <h2>상태 전이 다이어그램</h2>
+        <span class="hint">FSM · 권위는 서버</span>
+      </div>
+      <p class="intro">
+        모든 FSM은 서버 권위. 클라이언트는 다음 상태를 추측하지 않고 서버 이벤트로 갱신합니다. 점선 화살표는 자동/시간 기반, 실선은 명시적 액션.
+      </p>
+
+      <!-- ─── Diagram 1: Room lifecycle ─── -->
+      <div class="diagram">
+        <div class="dh">
+          <span class="title">DIAGRAM 1 · 방 생애주기</span>
+          <span>recruiting → full → closed</span>
+        </div>
+        <svg viewBox="0 0 920 280" width="100%">
+          <defs>
+            <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#09090b"/>
+            </marker>
+            <marker id="arrD" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#71717a"/>
+            </marker>
+            <marker id="arrA" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#c4452e"/>
+            </marker>
+          </defs>
+
+          <!-- start node -->
+          <circle cx="60" cy="140" r="10" fill="#09090b"/>
+          <text x="60" y="170" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">START</text>
+
+          <!-- recruiting -->
+          <rect x="130" y="100" width="170" height="80" fill="#fafafa" stroke="#09090b" stroke-width="1.5"/>
+          <text x="215" y="128" text-anchor="middle" font-family="Space Grotesk" font-size="15" font-weight="600">recruiting</text>
+          <text x="215" y="148" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">members &lt; capacity</text>
+          <text x="215" y="164" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">chat enabled</text>
+
+          <!-- full -->
+          <rect x="370" y="100" width="170" height="80" fill="#fafafa" stroke="#09090b" stroke-width="1.5"/>
+          <text x="455" y="128" text-anchor="middle" font-family="Space Grotesk" font-size="15" font-weight="600">full</text>
+          <text x="455" y="148" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">members == capacity</text>
+          <text x="455" y="164" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">chat enabled · 24h max</text>
+
+          <!-- closed -->
+          <rect x="610" y="100" width="170" height="80" fill="#09090b" stroke="#09090b" stroke-width="1.5"/>
+          <text x="695" y="128" text-anchor="middle" font-family="Space Grotesk" font-size="15" font-weight="600" fill="#fafafa">closed</text>
+          <text x="695" y="148" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#d4d4d8">terminal · recap shown</text>
+          <text x="695" y="164" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#d4d4d8">closedReason recorded</text>
+
+          <!-- end node -->
+          <circle cx="860" cy="140" r="10" fill="none" stroke="#09090b" stroke-width="2"/>
+          <circle cx="860" cy="140" r="5" fill="#09090b"/>
+
+          <!-- arrows -->
+          <line x1="70" y1="140" x2="125" y2="140" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="98" y="132" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#09090b">create</text>
+
+          <line x1="300" y1="140" x2="365" y2="140" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr)"/>
+          <text x="332" y="132" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#09090b">last join</text>
+
+          <line x1="540" y1="140" x2="605" y2="140" stroke="#c4452e" stroke-width="1.5" marker-end="url(#arrA)"/>
+          <text x="572" y="132" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#c4452e">host close</text>
+
+          <line x1="780" y1="140" x2="848" y2="140" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- recruiting → closed (host_left or moderation) -->
+          <path d="M 215 100 Q 455 30 695 100" stroke="#c4452e" stroke-width="1.5" fill="none" marker-end="url(#arrA)"/>
+          <text x="455" y="50" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#c4452e">host leave · moderation · expired (24h)</text>
+
+          <!-- full → recruiting (member leave) -->
+          <path d="M 455 180 Q 335 230 215 180" stroke="#71717a" stroke-width="1.2" fill="none" stroke-dasharray="4 3" marker-end="url(#arrD)"/>
+          <text x="335" y="247" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">member leave</text>
+        </svg>
+        <div class="legend">
+          <span class="item"><span class="sw" style="background:#09090b;"></span>명시적 액션</span>
+          <span class="item"><span class="sw" style="background:#c4452e;"></span>종료 트리거</span>
+          <span class="item"><span class="sw" style="background:transparent;border-style:dashed;"></span>자동 / 인원 변동</span>
+          <span class="item">closedReason · <code>host_ended</code> / <code>expired</code> / <code>host_left</code> / <code>moderation</code></span>
+        </div>
+      </div>
+
+      <!-- ─── Diagram 2: Auth flow ─── -->
+      <div class="diagram">
+        <div class="dh">
+          <span class="title">DIAGRAM 2 · 인증 플로우</span>
+          <span>OAuth → Consent → Onboarding → Lobby</span>
+        </div>
+        <svg viewBox="0 0 920 360" width="100%">
+          <defs>
+            <marker id="arr2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#09090b"/>
+            </marker>
+            <marker id="arr2A" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#c4452e"/>
+            </marker>
+          </defs>
+
+          <!-- Node helper template inline -->
+          <!-- landing -->
+          <rect x="20" y="20" width="140" height="60" fill="#fafafa" stroke="#09090b"/>
+          <text x="90" y="46" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600">landing</text>
+          <text x="90" y="62" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">unauthenticated</text>
+
+          <!-- oauth.redirect -->
+          <rect x="200" y="20" width="140" height="60" fill="#fafafa" stroke="#09090b"/>
+          <text x="270" y="46" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600">oauth.redirect</text>
+          <text x="270" y="62" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">→ provider</text>
+
+          <!-- oauth.callback -->
+          <rect x="380" y="20" width="140" height="60" fill="#fafafa" stroke="#09090b"/>
+          <text x="450" y="46" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600">oauth.callback</text>
+          <text x="450" y="62" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">loading 2.2s</text>
+
+          <!-- branch: existing -->
+          <rect x="560" y="20" width="140" height="60" fill="#fafafa" stroke="#09090b" stroke-dasharray="3 2"/>
+          <text x="630" y="46" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600">existing user?</text>
+          <text x="630" y="62" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">decision</text>
+
+          <!-- consent -->
+          <rect x="380" y="130" width="140" height="60" fill="#fafafa" stroke="#09090b"/>
+          <text x="450" y="156" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600">consent</text>
+          <text x="450" y="172" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">ToS · Privacy · 14+</text>
+
+          <!-- onboarding -->
+          <rect x="560" y="130" width="140" height="60" fill="#fafafa" stroke="#09090b"/>
+          <text x="630" y="156" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600">onboarding</text>
+          <text x="630" y="172" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">nickname · interests</text>
+
+          <!-- lobby -->
+          <rect x="740" y="130" width="140" height="60" fill="#09090b"/>
+          <text x="810" y="156" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600" fill="#fafafa">lobby</text>
+          <text x="810" y="172" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#d4d4d8">authenticated</text>
+
+          <!-- failed -->
+          <rect x="200" y="240" width="140" height="60" fill="#fafafa" stroke="#c4452e"/>
+          <text x="270" y="266" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600" fill="#c4452e">signin.failed</text>
+          <text x="270" y="282" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">→ support link</text>
+
+          <!-- suspended -->
+          <rect x="380" y="240" width="140" height="60" fill="#fafafa" stroke="#c4452e"/>
+          <text x="450" y="266" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600" fill="#c4452e">suspended</text>
+          <text x="450" y="282" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">→ appeal</text>
+
+          <!-- arrows main -->
+          <line x1="160" y1="50" x2="195" y2="50" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr2)"/>
+          <line x1="340" y1="50" x2="375" y2="50" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr2)"/>
+          <line x1="520" y1="50" x2="555" y2="50" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+          <!-- existing? → lobby (yes) -->
+          <path d="M 630 80 Q 630 110 740 160" stroke="#09090b" stroke-width="1.5" fill="none" marker-end="url(#arr2)"/>
+          <text x="700" y="120" font-family="JetBrains Mono" font-size="10" fill="#09090b">yes → lobby</text>
+
+          <!-- existing? → consent (no, new) -->
+          <path d="M 630 80 Q 450 110 450 125" stroke="#09090b" stroke-width="1.5" fill="none" marker-end="url(#arr2)"/>
+          <text x="500" y="120" font-family="JetBrains Mono" font-size="10" fill="#09090b">no → consent</text>
+
+          <!-- consent → onboarding -->
+          <line x1="520" y1="160" x2="555" y2="160" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+          <!-- onboarding → lobby -->
+          <line x1="700" y1="160" x2="735" y2="160" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+          <!-- callback → signin.failed -->
+          <path d="M 410 80 Q 340 160 290 240" stroke="#c4452e" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#arr2A)"/>
+          <text x="320" y="170" font-family="JetBrains Mono" font-size="10" fill="#c4452e">err</text>
+
+          <!-- callback → suspended -->
+          <path d="M 450 80 Q 450 160 450 235" stroke="#c4452e" stroke-width="1.5" fill="none" stroke-dasharray="4 3" marker-end="url(#arr2A)"/>
+          <text x="460" y="220" font-family="JetBrains Mono" font-size="10" fill="#c4452e">banned?</text>
+
+          <!-- lobby session expired loop -->
+          <path d="M 810 190 Q 810 330 90 330 Q 30 330 50 90 L 70 80" stroke="#71717a" stroke-width="1.2" fill="none" stroke-dasharray="3 3" marker-end="url(#arr2)"/>
+          <text x="430" y="345" font-family="JetBrains Mono" font-size="10" fill="#71717a">session expired · logout · delete account</text>
+        </svg>
+        <div class="legend">
+          <span class="item"><span class="sw" style="background:#09090b;"></span>정상 흐름</span>
+          <span class="item"><span class="sw" style="background:#c4452e;"></span>오류 분기</span>
+          <span class="item"><span class="sw" style="background:transparent;border-style:dashed;"></span>되돌아오는 흐름</span>
+        </div>
+      </div>
+
+      <!-- ─── Diagram 3: Report triage ─── -->
+      <div class="diagram">
+        <div class="dh">
+          <span class="title">DIAGRAM 3 · 신고 처리 플로우</span>
+          <span>open → investigating → resolved | dismissed</span>
+        </div>
+        <svg viewBox="0 0 920 320" width="100%">
+          <defs>
+            <marker id="arr3" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#09090b"/>
+            </marker>
+            <marker id="arr3O" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#6240c8"/>
+            </marker>
+          </defs>
+
+          <!-- filed -->
+          <rect x="30" y="130" width="140" height="60" fill="#fafafa" stroke="#09090b"/>
+          <text x="100" y="156" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600">open</text>
+          <text x="100" y="172" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">filed by user</text>
+
+          <!-- auto-tag -->
+          <rect x="210" y="130" width="140" height="60" fill="#fafafa" stroke="#09090b" stroke-dasharray="3 2"/>
+          <text x="280" y="156" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600">auto-classify</text>
+          <text x="280" y="172" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">evidence tags</text>
+
+          <!-- investigating -->
+          <rect x="390" y="130" width="140" height="60" fill="#fafafa" stroke="#6240c8"/>
+          <text x="460" y="156" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600" fill="#6240c8">investigating</text>
+          <text x="460" y="172" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">L1+ assigned</text>
+
+          <!-- decision diamond as rect -->
+          <rect x="570" y="130" width="120" height="60" fill="#fafafa" stroke="#09090b" stroke-dasharray="3 2"/>
+          <text x="630" y="156" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600">decision</text>
+          <text x="630" y="172" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">outcome?</text>
+
+          <!-- resolved -->
+          <rect x="740" y="30" width="160" height="60" fill="#fafafa" stroke="#10b981"/>
+          <text x="820" y="56" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600" fill="#10b981">resolved · sanction</text>
+          <text x="820" y="72" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">warning/mute/susp/ban</text>
+
+          <!-- resolved no_action -->
+          <rect x="740" y="130" width="160" height="60" fill="#fafafa" stroke="#10b981"/>
+          <text x="820" y="156" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600" fill="#10b981">resolved · no_action</text>
+          <text x="820" y="172" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">notify reporter</text>
+
+          <!-- dismissed -->
+          <rect x="740" y="230" width="160" height="60" fill="#fafafa" stroke="#71717a"/>
+          <text x="820" y="256" text-anchor="middle" font-family="Space Grotesk" font-size="13" font-weight="600" fill="#71717a">dismissed</text>
+          <text x="820" y="272" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#71717a">spam / duplicate</text>
+
+          <!-- arrows -->
+          <line x1="170" y1="160" x2="205" y2="160" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr3)"/>
+          <line x1="350" y1="160" x2="385" y2="160" stroke="#09090b" stroke-width="1.5" marker-end="url(#arr3)"/>
+          <line x1="530" y1="160" x2="565" y2="160" stroke="#6240c8" stroke-width="1.5" marker-end="url(#arr3O)"/>
+          <text x="547" y="152" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#6240c8">assign</text>
+
+          <path d="M 690 145 Q 720 70 738 60" stroke="#10b981" stroke-width="1.5" fill="none" marker-end="url(#arr3)"/>
+          <text x="708" y="105" font-family="JetBrains Mono" font-size="10" fill="#10b981">sanction</text>
+
+          <line x1="690" y1="160" x2="735" y2="160" stroke="#10b981" stroke-width="1.5" marker-end="url(#arr3)"/>
+          <text x="712" y="152" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#10b981">none</text>
+
+          <path d="M 690 175 Q 720 250 738 260" stroke="#71717a" stroke-width="1.5" fill="none" marker-end="url(#arr3)"/>
+          <text x="700" y="225" font-family="JetBrains Mono" font-size="10" fill="#71717a">dismiss</text>
+
+          <!-- reporter notification arrows back -->
+          <path d="M 740 60 Q 100 60 100 130" stroke="#71717a" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+          <path d="M 740 160 Q 100 100 100 130" stroke="#71717a" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+          <path d="M 740 260 Q 100 280 100 190" stroke="#71717a" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+          <text x="380" y="20" font-family="JetBrains Mono" font-size="10" fill="#71717a">reporter notified (resolved · no_action · dismissed)</text>
+        </svg>
+        <div class="legend">
+          <span class="item"><span class="sw" style="background:#6240c8;"></span>운영자 액션</span>
+          <span class="item"><span class="sw" style="background:#10b981;"></span>완료 (사용자 알림)</span>
+          <span class="item"><span class="sw" style="background:#71717a;"></span>반려 (사용자 알림)</span>
+          <span class="item">SLA · open → investigating ≤ 24h · resolved ≤ 7d</span>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §5 에러 코드 ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s5">
+      <div class="sh">
+        <span class="ix">05</span>
+        <h2>에러 코드 카탈로그</h2>
+        <span class="hint">GNS-DOMAIN-XXXX</span>
+      </div>
+      <p class="intro">
+        모든 에러는 통일된 봉투. <code>code</code>는 안정적인 식별자, <code>message</code>는 사용자 노출 한국어, <code>details</code>는 폼 필드 단위 오류, <code>retryAfter</code>는 throttle 응답 전용.
+      </p>
+
+      <div class="codeblock-h"><span>에러 봉투</span><span>모든 4xx · 5xx 응답</span></div>
+<pre class="code">{
+  <span class="st">"error"</span>: {
+    <span class="st">"code"</span>: <span class="st">"GNS-ROOM-0020"</span>,
+    <span class="st">"message"</span>: <span class="st">"24시간 내 방 생성 한도를 초과했어요"</span>,
+    <span class="st">"details"</span>: { <span class="st">"field"</span>: <span class="st">"capacity"</span>, <span class="st">"reason"</span>: <span class="st">"below_current_members"</span> },
+    <span class="st">"retryAfter"</span>: <span class="nu">3420</span>,
+    <span class="st">"requestId"</span>: <span class="st">"req_aB3xQ9p7kLmN"</span>
+  }
+}</pre>
+
+      <h3 class="sub">AUTH · 인증 / 계정 <span class="tagline">GNS-AUTH-0xxx</span></h3>
+      <table class="t">
+        <thead><tr><th style="width:170px;">code</th><th style="width:70px;">HTTP</th><th>사용자 메시지 (ko)</th><th style="width:280px;">트리거 / 클라이언트 동작</th></tr></thead>
+        <tbody>
+          <tr><td><code>GNS-AUTH-0001</code></td><td><code>401</code></td><td>로그인이 필요해요</td><td class="desc">access JWT 누락. refresh 시도 후 실패 시 랜딩.</td></tr>
+          <tr><td><code>GNS-AUTH-0002</code></td><td><code>401</code></td><td>다시 로그인해 주세요</td><td class="desc">refresh JWT 만료. 세션 만료 모달 표시.</td></tr>
+          <tr><td><code>GNS-AUTH-0010</code></td><td><code>400</code></td><td>OAuth 인증을 완료할 수 없어요</td><td class="desc">provider state 불일치 또는 code 무효. 재시도 권유.</td></tr>
+          <tr><td><code>GNS-AUTH-0011</code></td><td><code>400</code></td><td>필수 약관에 동의해 주세요</td><td class="desc">consent 페이로드 필수 항목 누락.</td></tr>
+          <tr><td><code>GNS-AUTH-0012</code></td><td><code>403</code></td><td>만 14세 미만은 가입할 수 없어요</td><td class="desc">청소년 보호 정책 위반. 안내 페이지로.</td></tr>
+          <tr><td><code>GNS-AUTH-0020</code></td><td><code>403</code></td><td>이용이 정지된 계정이에요</td><td class="desc">user.status == suspended/banned. <code>suspensionEndsAt</code> + 이의신청 링크.</td></tr>
+          <tr><td><code>GNS-AUTH-0021</code></td><td><code>403</code></td><td>탈퇴 처리 중인 계정이에요</td><td class="desc">user.status == deleted, 30일 grace.</td></tr>
+          <tr><td><code>GNS-AUTH-0030</code></td><td><code>409</code></td><td>마지막 남은 로그인 수단은 해제할 수 없어요</td><td class="desc">provider disconnect 시도. 다른 provider 먼저 연결.</td></tr>
+          <tr><td><code>GNS-AUTH-0031</code></td><td><code>409</code></td><td>이미 다른 계정에 연결된 provider예요</td><td class="desc">provider 추가 연결 시 다른 user.id에 묶여있음.</td></tr>
+          <tr><td><code>GNS-AUTH-0040</code></td><td><code>400</code></td><td>이 닉네임은 사용할 수 없어요</td><td class="desc"><code>details.reason</code>: <code>duplicate</code> · <code>banned_word</code> · <code>too_long</code> · <code>invalid_char</code>.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">ROOM · 방 <span class="tagline">GNS-ROOM-0xxx</span></h3>
+      <table class="t">
+        <thead><tr><th style="width:170px;">code</th><th style="width:70px;">HTTP</th><th>사용자 메시지 (ko)</th><th style="width:280px;">트리거 / 클라이언트 동작</th></tr></thead>
+        <tbody>
+          <tr><td><code>GNS-ROOM-0010</code></td><td><code>404</code></td><td>존재하지 않거나 종료된 방이에요</td><td class="desc">id 미존재 또는 state==closed. 로비로.</td></tr>
+          <tr><td><code>GNS-ROOM-0020</code></td><td><code>429</code></td><td>24시간 내 방 생성 한도를 초과했어요</td><td class="desc">계정당 24h당 5개 / 동시 호스팅 2개. <code>retryAfter</code> 카운트다운.</td></tr>
+          <tr><td><code>GNS-ROOM-0021</code></td><td><code>403</code></td><td>이 방에는 입장할 수 없어요</td><td class="desc">차단 관계. 사유는 일반화해서 차단 사실 비노출.</td></tr>
+          <tr><td><code>GNS-ROOM-0022</code></td><td><code>403</code></td><td>강퇴된 방에는 다시 입장할 수 없어요</td><td class="desc">bannedUserIds 포함. 명확히 표시.</td></tr>
+          <tr><td><code>GNS-ROOM-0023</code></td><td><code>409</code></td><td>방이 가득 찼어요</td><td class="desc">join 시도 시 capacity 도달.</td></tr>
+          <tr><td><code>GNS-ROOM-0030</code></td><td><code>409</code></td><td>이 항목은 변경할 수 없어요</td><td class="desc">불변 필드(<code>gameId/code/hostId</code>) 수정 시도. 폼 비활성화.</td></tr>
+          <tr><td><code>GNS-ROOM-0031</code></td><td><code>400</code></td><td>현재 인원보다 작게 설정할 수 없어요</td><td class="desc">capacity 축소 시 현재 인원 미만.</td></tr>
+          <tr><td><code>GNS-ROOM-0040</code></td><td><code>404</code></td><td>유효하지 않은 코드예요</td><td class="desc">코드 미존재 / 만료. 입력 필드 흔들기.</td></tr>
+          <tr><td><code>GNS-ROOM-0050</code></td><td><code>403</code></td><td>방장만 사용할 수 있는 기능이에요</td><td class="desc">PATCH/kick/close 권한 없음.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">CHAT · 채팅 / WS <span class="tagline">GNS-WS-0xxx · GNS-CHAT-0xxx</span></h3>
+      <table class="t">
+        <thead><tr><th style="width:170px;">code</th><th style="width:70px;">HTTP/WS</th><th>사용자 메시지 (ko)</th><th style="width:280px;">트리거 / 클라이언트 동작</th></tr></thead>
+        <tbody>
+          <tr><td><code>GNS-WS-0010</code></td><td><code>1008</code></td><td>—</td><td class="desc">WS 토큰 무효 / 만료. 재발급 후 재연결.</td></tr>
+          <tr><td><code>GNS-WS-0020</code></td><td><code>1011</code></td><td>—</td><td class="desc">서버 내부 오류. 백오프 재연결.</td></tr>
+          <tr><td><code>GNS-WS-0030</code></td><td>—</td><td>연결을 다시 시도해 주세요</td><td class="desc">5회 재연결 실패. 수동 재시도 버튼.</td></tr>
+          <tr><td><code>GNS-CHAT-0010</code></td><td>—</td><td>메시지가 너무 길어요 (최대 500자)</td><td class="desc">클라 단 1차 검증 + 서버 2차.</td></tr>
+          <tr><td><code>GNS-CHAT-0020</code></td><td><code>429</code></td><td>너무 빨라요. 잠시 후 다시 보내주세요</td><td class="desc">초당 3건 / 분당 30건 throttle.</td></tr>
+          <tr><td><code>GNS-CHAT-0030</code></td><td>—</td><td>채팅이 일시 제한된 상태예요</td><td class="desc">chat_mute sanction. <code>endsAt</code> 표시.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">REPORT · SUPPORT · SYSTEM <span class="tagline">기타</span></h3>
+      <table class="t">
+        <thead><tr><th style="width:170px;">code</th><th style="width:70px;">HTTP</th><th>사용자 메시지 (ko)</th><th style="width:280px;">트리거 / 클라이언트 동작</th></tr></thead>
+        <tbody>
+          <tr><td><code>GNS-REPORT-0010</code></td><td><code>409</code></td><td>이미 같은 대상을 신고하셨어요</td><td class="desc">24h 중복 차단.</td></tr>
+          <tr><td><code>GNS-REPORT-0020</code></td><td><code>400</code></td><td>신고 사유를 입력해 주세요</td><td class="desc">reason 필수, 최소 10자.</td></tr>
+          <tr><td><code>GNS-SUPPORT-0010</code></td><td><code>429</code></td><td>하루 문의 한도를 초과했어요</td><td class="desc">계정당 일 5건.</td></tr>
+          <tr><td><code>GNS-SYS-0001</code></td><td><code>503</code></td><td>서비스 점검 중이에요</td><td class="desc">maintenance 활성. 점검 화면 + <code>endsAt</code>.</td></tr>
+          <tr><td><code>GNS-SYS-0002</code></td><td><code>426</code></td><td>새 버전이 필요해요</td><td class="desc"><code>X-Client-Version</code> 호환 안 됨. 강제 새로고침.</td></tr>
+          <tr><td><code>GNS-SYS-0010</code></td><td><code>429</code></td><td>요청이 너무 많아요</td><td class="desc">일반 rate limit. <code>retryAfter</code> 표시.</td></tr>
+          <tr><td><code>GNS-SYS-0500</code></td><td><code>500</code></td><td>알 수 없는 오류가 발생했어요</td><td class="desc">서버 fallthrough. <code>requestId</code>를 표시해서 문의 시 참고.</td></tr>
+        </tbody>
+      </table>
+
+    </section>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §6 디자인 토큰 Export ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s6">
+      <div class="sh">
+        <span class="ix">06</span>
+        <h2>디자인 토큰 Export</h2>
+        <span class="hint">JSON · CSS · Tailwind</span>
+      </div>
+      <p class="intro">
+        <code>gns-tokens.jsx</code> 의 정본을 세 형식으로 변환. <strong>JSON이 단일 진실</strong>이고 나머지는 build step에서 생성하도록 권장. light/dark × 4가지 accent(green/violet/amber/red) 조합으로 확장됩니다.
+      </p>
+
+      <div class="tabs" id="tokens">
+        <div class="tab-bar">
+          <div class="tab on" data-tab="json">JSON</div>
+          <div class="tab" data-tab="css">CSS Variables</div>
+          <div class="tab" data-tab="tw">Tailwind config</div>
+          <div class="spacer"></div>
+          <div class="meta">source · gns-tokens.jsx</div>
+        </div>
+
+        <div class="panel on" data-panel="json">
+<pre class="code">{
+  <span class="st">"$schema"</span>: <span class="st">"https://design-tokens.org/schema/draft-01"</span>,
+  <span class="st">"color"</span>: {
+    <span class="st">"bg"</span>:      { <span class="st">"light"</span>: <span class="st">"#f4f4f5"</span>, <span class="st">"dark"</span>: <span class="st">"#09090b"</span> },
+    <span class="st">"paper"</span>:   { <span class="st">"light"</span>: <span class="st">"#fafafa"</span>, <span class="st">"dark"</span>: <span class="st">"#131316"</span> },
+    <span class="st">"paperHi"</span>: { <span class="st">"light"</span>: <span class="st">"#ffffff"</span>, <span class="st">"dark"</span>: <span class="st">"#1c1c20"</span> },
+    <span class="st">"paper2"</span>:  { <span class="st">"light"</span>: <span class="st">"#e4e4e7"</span>, <span class="st">"dark"</span>: <span class="st">"#26262c"</span> },
+    <span class="st">"line"</span>:    { <span class="st">"light"</span>: <span class="st">"#18181b"</span>, <span class="st">"dark"</span>: <span class="st">"#3f3f46"</span> },
+    <span class="st">"ink"</span>:     { <span class="st">"light"</span>: <span class="st">"#09090b"</span>, <span class="st">"dark"</span>: <span class="st">"#fafafa"</span> },
+    <span class="st">"ink2"</span>:    { <span class="st">"light"</span>: <span class="st">"#3f3f46"</span>, <span class="st">"dark"</span>: <span class="st">"#d4d4d8"</span> },
+    <span class="st">"ink3"</span>:    { <span class="st">"light"</span>: <span class="st">"#71717a"</span>, <span class="st">"dark"</span>: <span class="st">"#a1a1aa"</span> },
+    <span class="st">"ink4"</span>:    { <span class="st">"light"</span>: <span class="st">"#a1a1aa"</span>, <span class="st">"dark"</span>: <span class="st">"#71717a"</span> },
+    <span class="st">"semantic"</span>: {
+      <span class="st">"danger"</span>:  { <span class="st">"light"</span>: <span class="st">"#ef4444"</span>, <span class="st">"dark"</span>: <span class="st">"#ff5252"</span> },
+      <span class="st">"warn"</span>:    { <span class="st">"light"</span>: <span class="st">"#f59e0b"</span>, <span class="st">"dark"</span>: <span class="st">"#fbbf24"</span> },
+      <span class="st">"success"</span>: { <span class="st">"light"</span>: <span class="st">"#10b981"</span>, <span class="st">"dark"</span>: <span class="st">"#22d3a8"</span> }
+    },
+    <span class="st">"accent"</span>: {
+      <span class="st">"green"</span>:  { <span class="st">"light"</span>: <span class="st">"#1e9268"</span>, <span class="st">"dark"</span>: <span class="st">"#22d3a8"</span>, <span class="st">"on"</span>: <span class="st">"#0a1f17"</span> },
+      <span class="st">"violet"</span>: { <span class="st">"light"</span>: <span class="st">"#6240c8"</span>, <span class="st">"dark"</span>: <span class="st">"#a48aff"</span>, <span class="st">"on"</span>: <span class="st">"#16102d"</span> },
+      <span class="st">"amber"</span>:  { <span class="st">"light"</span>: <span class="st">"#c87a1e"</span>, <span class="st">"dark"</span>: <span class="st">"#f0b551"</span>, <span class="st">"on"</span>: <span class="st">"#2a1c08"</span> },
+      <span class="st">"red"</span>:    { <span class="st">"light"</span>: <span class="st">"#c4452e"</span>, <span class="st">"dark"</span>: <span class="st">"#ff6b53"</span>, <span class="st">"on"</span>: <span class="st">"#2a0e07"</span> }
+    }
+  },
+  <span class="st">"font"</span>: {
+    <span class="st">"sans"</span>:    <span class="st">"'Pretendard', 'Space Grotesk', -apple-system, sans-serif"</span>,
+    <span class="st">"display"</span>: <span class="st">"'Space Grotesk', 'Pretendard', sans-serif"</span>,
+    <span class="st">"mono"</span>:    <span class="st">"'JetBrains Mono', ui-monospace, monospace"</span>
+  },
+  <span class="st">"size"</span>: {
+    <span class="st">"xs"</span>:  <span class="st">"11px"</span>, <span class="st">"sm"</span>:  <span class="st">"12px"</span>, <span class="st">"base"</span>: <span class="st">"13.5px"</span>,
+    <span class="st">"md"</span>:  <span class="st">"15px"</span>, <span class="st">"lg"</span>:  <span class="st">"17px"</span>, <span class="st">"xl"</span>:   <span class="st">"22px"</span>,
+    <span class="st">"2xl"</span>: <span class="st">"28px"</span>, <span class="st">"3xl"</span>: <span class="st">"44px"</span>, <span class="st">"4xl"</span>:  <span class="st">"56px"</span>
+  },
+  <span class="st">"space"</span>: { <span class="st">"unit"</span>: <span class="st">"4px"</span>, <span class="st">"grid"</span>: <span class="st">"28px"</span> },
+  <span class="st">"radius"</span>: { <span class="st">"none"</span>: <span class="st">"0"</span>, <span class="st">"sm"</span>: <span class="st">"2px"</span>, <span class="st">"notch"</span>: <span class="st">"10px"</span> },
+  <span class="st">"shadow"</span>: {
+    <span class="st">"cardHover"</span>: <span class="st">"0 8px 24px rgba(9,9,11,0.10)"</span>,
+    <span class="st">"popover"</span>:   <span class="st">"0 12px 40px rgba(9,9,11,0.15)"</span>,
+    <span class="st">"modal"</span>:     <span class="st">"0 24px 64px rgba(9,9,11,0.28)"</span>
+  }
+}</pre>
+        </div>
+
+        <div class="panel" data-panel="css">
+<pre class="code"><span class="c">/* tokens.css — light (default) */</span>
+<span class="kw">:root</span> {
+  <span class="c">/* surfaces */</span>
+  --bg: #f4f4f5;
+  --paper: #fafafa;
+  --paper-hi: #ffffff;
+  --paper-2: #e4e4e7;
+
+  <span class="c">/* lines */</span>
+  --line: #18181b;
+  --line-2: rgba(24,24,27,0.10);
+  --line-3: rgba(24,24,27,0.05);
+
+  <span class="c">/* ink scale */</span>
+  --ink:   #09090b;
+  --ink-2: #3f3f46;
+  --ink-3: #71717a;
+  --ink-4: #a1a1aa;
+
+  <span class="c">/* semantic */</span>
+  --danger:  #ef4444;
+  --warn:    #f59e0b;
+  --success: #10b981;
+
+  <span class="c">/* accent — default red (KR accent) */</span>
+  --accent:    #c4452e;
+  --accent-on: #2a0e07;
+
+  <span class="c">/* type */</span>
+  --font-sans:    'Pretendard', 'Space Grotesk', sans-serif;
+  --font-display: 'Space Grotesk', 'Pretendard', sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+  <span class="c">/* size scale */</span>
+  --text-xs: 11px;  --text-sm: 12px;  --text-base: 13.5px;
+  --text-md: 15px;  --text-lg: 17px;  --text-xl: 22px;
+  --text-2xl: 28px; --text-3xl: 44px; --text-4xl: 56px;
+
+  <span class="c">/* spacing — grid-aligned */</span>
+  --u: 4px;
+  --grid: 28px;
+
+  <span class="c">/* shadow */</span>
+  --shadow-card-hover: 0 8px 24px rgba(9,9,11,.10);
+  --shadow-popover:    0 12px 40px rgba(9,9,11,.15);
+  --shadow-modal:      0 24px 64px rgba(9,9,11,.28);
+
+  <span class="c">/* focus ring (keyboard only) */</span>
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+<span class="c">/* dark override */</span>
+<span class="kw">[data-theme="dark"]</span> {
+  --bg: #09090b;       --paper: #131316;    --paper-hi: #1c1c20;  --paper-2: #26262c;
+  --line: #3f3f46;     --line-2: rgba(250,250,250,.10);  --line-3: rgba(250,250,250,.05);
+  --ink: #fafafa;      --ink-2: #d4d4d8;    --ink-3: #a1a1aa;     --ink-4: #71717a;
+  --danger: #ff5252;   --warn: #fbbf24;     --success: #22d3a8;
+}
+
+<span class="c">/* accent overrides — set data-accent="green | violet | amber | red" */</span>
+<span class="kw">[data-accent="green"]</span>  { --accent: #1e9268; --accent-on: #0a1f17; }
+<span class="kw">[data-accent="violet"]</span> { --accent: #6240c8; --accent-on: #16102d; }
+<span class="kw">[data-accent="amber"]</span>  { --accent: #c87a1e; --accent-on: #2a1c08; }
+<span class="kw">[data-accent="red"]</span>    { --accent: #c4452e; --accent-on: #2a0e07; }
+
+<span class="kw">[data-theme="dark"][data-accent="green"]</span>  { --accent: #22d3a8; }
+<span class="kw">[data-theme="dark"][data-accent="violet"]</span> { --accent: #a48aff; }
+<span class="kw">[data-theme="dark"][data-accent="amber"]</span>  { --accent: #f0b551; }
+<span class="kw">[data-theme="dark"][data-accent="red"]</span>    { --accent: #ff6b53; }</pre>
+        </div>
+
+        <div class="panel" data-panel="tw">
+<pre class="code"><span class="c">// tailwind.config.ts</span>
+<span class="kw">import</span> <span class="kw">type</span> { <span class="ty">Config</span> } <span class="kw">from</span> <span class="st">'tailwindcss'</span>;
+
+<span class="kw">const</span> config: <span class="ty">Config</span> = {
+  content: [<span class="st">'./src/**/*.{ts,tsx,html}'</span>],
+  theme: {
+    extend: {
+      colors: {
+        bg:      <span class="st">'var(--bg)'</span>,
+        paper:   <span class="st">'var(--paper)'</span>,
+        <span class="st">'paper-hi'</span>: <span class="st">'var(--paper-hi)'</span>,
+        <span class="st">'paper-2'</span>:  <span class="st">'var(--paper-2)'</span>,
+        line:    { DEFAULT: <span class="st">'var(--line)'</span>, <span class="st">'2'</span>: <span class="st">'var(--line-2)'</span>, <span class="st">'3'</span>: <span class="st">'var(--line-3)'</span> },
+        ink:     { DEFAULT: <span class="st">'var(--ink)'</span>, <span class="st">'2'</span>: <span class="st">'var(--ink-2)'</span>, <span class="st">'3'</span>: <span class="st">'var(--ink-3)'</span>, <span class="st">'4'</span>: <span class="st">'var(--ink-4)'</span> },
+        accent:  { DEFAULT: <span class="st">'var(--accent)'</span>, on: <span class="st">'var(--accent-on)'</span> },
+        danger:  <span class="st">'var(--danger)'</span>,
+        warn:    <span class="st">'var(--warn)'</span>,
+        success: <span class="st">'var(--success)'</span>,
+      },
+      fontFamily: {
+        sans:    [<span class="st">'Pretendard'</span>, <span class="st">'Space Grotesk'</span>, <span class="st">'sans-serif'</span>],
+        display: [<span class="st">'Space Grotesk'</span>, <span class="st">'Pretendard'</span>, <span class="st">'sans-serif'</span>],
+        mono:    [<span class="st">'JetBrains Mono'</span>, <span class="st">'ui-monospace'</span>, <span class="st">'monospace'</span>],
+      },
+      fontSize: {
+        xs:    [<span class="st">'11px'</span>,   { lineHeight: <span class="st">'1.4'</span> }],
+        sm:    [<span class="st">'12px'</span>,   { lineHeight: <span class="st">'1.5'</span> }],
+        base:  [<span class="st">'13.5px'</span>, { lineHeight: <span class="st">'1.55'</span> }],
+        md:    [<span class="st">'15px'</span>,   { lineHeight: <span class="st">'1.6'</span> }],
+        lg:    [<span class="st">'17px'</span>,   { lineHeight: <span class="st">'1.45'</span> }],
+        xl:    [<span class="st">'22px'</span>,   { lineHeight: <span class="st">'1.2'</span> }],
+        <span class="st">'2xl'</span>: [<span class="st">'28px'</span>,   { lineHeight: <span class="st">'1.15'</span> }],
+        <span class="st">'3xl'</span>: [<span class="st">'44px'</span>,   { lineHeight: <span class="st">'1.05'</span> }],
+        <span class="st">'4xl'</span>: [<span class="st">'56px'</span>,   { lineHeight: <span class="st">'1'</span> }],
+      },
+      spacing: { grid: <span class="st">'28px'</span> },
+      borderRadius: { notch: <span class="st">'10px'</span> },
+      boxShadow: {
+        <span class="st">'card-hover'</span>: <span class="st">'var(--shadow-card-hover)'</span>,
+        popover:      <span class="st">'var(--shadow-popover)'</span>,
+        modal:        <span class="st">'var(--shadow-modal)'</span>,
+      },
+      letterSpacing: { caps: <span class="st">'0.12em'</span>, mono: <span class="st">'0.04em'</span> },
+    },
+  },
+  plugins: [],
+};
+<span class="kw">export</span> <span class="kw">default</span> config;</pre>
+        </div>
+      </div>
+
+      <div class="callout ok">
+        <div class="h">Build pipeline 권장</div>
+        <code>tokens.json</code> 을 단일 source of truth로 두고 <code>style-dictionary</code> 같은 도구로 CSS · Tailwind config · iOS/Android (장기 확장 시) 를 모두 생성하세요. 디자이너가 토큰을 바꿀 때 손으로 세 곳을 동기화하지 않게.
+      </div>
+
+    </section>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §7 컴포넌트 명세 ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s7">
+      <div class="sh">
+        <span class="ix">07</span>
+        <h2>컴포넌트 명세</h2>
+        <span class="hint">Props · States · A11y</span>
+      </div>
+      <p class="intro">
+        프로토타입에 사용된 핵심 컴포넌트. <strong>모든 컴포넌트는 키보드만으로 동작</strong>해야 하고 (Tab/Enter/Esc), 색 대비는 본문 4.5:1 · 비텍스트 3:1 이상. 상호작용 가능 영역은 <strong>최소 32×32px</strong>.
+      </p>
+
+      <!-- Button -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">Button</span>
+          <span class="path">gns-shared.jsx · Button</span>
+          <span class="one-liner">유일한 액션 컴포넌트. 노치 클립패스가 GNS의 정체성.</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>variant</code></td><td><code>'default' | 'primary' | 'ghost' | 'danger'</code></td><td><code>'default'</code></td><td class="desc">시각 무게.</td></tr>
+                <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td class="desc">패딩 + 폰트 크기.</td></tr>
+                <tr><td><code>icon</code></td><td><code>ReactNode</code></td><td>—</td><td class="desc">leading icon.</td></tr>
+                <tr><td><code>loading</code></td><td><code>boolean</code></td><td><code>false</code></td><td class="desc">스피너 + disabled.</td></tr>
+                <tr><td><code>disabled</code></td><td><code>boolean</code></td><td><code>false</code></td><td class="desc">상호작용 차단.</td></tr>
+                <tr><td><code>aria-label</code></td><td><code>string</code></td><td>—</td><td class="desc">icon-only일 때 필수.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <thead><tr><th>상태</th><th>스타일</th></tr></thead>
+              <tbody>
+                <tr><td>default</td><td class="desc">border · paper bg</td></tr>
+                <tr><td>hover</td><td class="desc">ink bg · paper text</td></tr>
+                <tr><td>active</td><td class="desc">translateY(1px)</td></tr>
+                <tr><td>focus-visible</td><td class="desc">2px focus-ring (accent)</td></tr>
+                <tr><td>disabled</td><td class="desc">opacity 0.4 · cursor not-allowed</td></tr>
+                <tr><td>loading</td><td class="desc">스피너 + 클릭 차단 + aria-busy</td></tr>
+              </tbody>
+            </table>
+            <div class="callout" style="margin-top:10px;">
+              <strong>키보드</strong> · Tab으로 포커스, Enter/Space로 실행. <code>aria-disabled</code>는 사용하지 말고 <code>disabled</code> 속성 사용.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">Modal</span>
+          <span class="path">gns-modals.jsx · Modal</span>
+          <span class="one-liner">파괴적 액션의 마지막 게이트. focus trap + Esc 닫기 필수.</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>open</code></td><td><code>boolean</code></td><td>—</td><td class="desc">controlled.</td></tr>
+                <tr><td><code>onClose</code></td><td><code>() =&gt; void</code></td><td>—</td><td class="desc">Esc · backdrop · X 클릭.</td></tr>
+                <tr><td><code>title</code></td><td><code>string</code></td><td>—</td><td class="desc">aria-labelledby 자동.</td></tr>
+                <tr><td><code>tone</code></td><td><code>'neutral' | 'danger'</code></td><td><code>'neutral'</code></td><td class="desc">탈퇴/강퇴는 <code>danger</code>.</td></tr>
+                <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg'</code></td><td><code>'md'</code></td><td class="desc">420 / 560 / 720px.</td></tr>
+                <tr><td><code>preventCloseOnBackdrop</code></td><td><code>boolean</code></td><td><code>false</code></td><td class="desc">중요 폼 제출 중 true.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <thead><tr><th>요구사항</th><th>구현</th></tr></thead>
+              <tbody>
+                <tr><td>focus trap</td><td class="desc">open 시 첫 focusable로 이동, Tab cycle.</td></tr>
+                <tr><td>focus restore</td><td class="desc">close 시 origin trigger로 복귀.</td></tr>
+                <tr><td>role</td><td class="desc"><code>role="dialog"</code> + <code>aria-modal="true"</code></td></tr>
+                <tr><td>backdrop</td><td class="desc">click → close (preventClose 시 흔들기 애니).</td></tr>
+                <tr><td>scroll lock</td><td class="desc">body <code>overflow:hidden</code> + scrollbar gutter 보정.</td></tr>
+                <tr><td>animation</td><td class="desc">slideUp 0.25s, reduced-motion 시 fade only.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">Toast</span>
+          <span class="path">gns-shared.jsx · Toast</span>
+          <span class="one-liner">비차단 알림 — 5종 (success · info · warn · danger · loading).</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>kind</code></td><td><code>'success' | 'info' | 'warn' | 'danger' | 'loading'</code></td><td>—</td><td class="desc">색 + 아이콘.</td></tr>
+                <tr><td><code>message</code></td><td><code>string</code></td><td>—</td><td class="desc">한 줄, 80자 이내.</td></tr>
+                <tr><td><code>action</code></td><td><code>{ label, onClick }</code></td><td>—</td><td class="desc">선택. "되돌리기" 등.</td></tr>
+                <tr><td><code>duration</code></td><td><code>number</code></td><td><code>4000</code></td><td class="desc">ms. <code>loading</code>은 무한.</td></tr>
+                <tr><td><code>dismissible</code></td><td><code>boolean</code></td><td><code>true</code></td><td class="desc">X 버튼.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <thead><tr><th>요구사항</th><th>구현</th></tr></thead>
+              <tbody>
+                <tr><td>aria-live</td><td class="desc"><code>info/success</code>: polite · <code>warn/danger</code>: assertive</td></tr>
+                <tr><td>stacking</td><td class="desc">우하단 정렬, 최대 3개 동시. 초과 시 가장 오래된 것 즉시 제거.</td></tr>
+                <tr><td>auto-dismiss</td><td class="desc">호버 시 일시정지, 포커스 시 일시정지.</td></tr>
+                <tr><td>키보드</td><td class="desc">Tab으로 action 접근, Esc로 닫기.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- GameCover -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">GameCover</span>
+          <span class="path">gns-shared.jsx · GameCover</span>
+          <span class="one-liner">카탈로그 158K+ · 항상 카테고리 hue로 placeholder 가능.</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>gameId</code></td><td><code>string</code></td><td>—</td><td class="desc">카탈로그 ID.</td></tr>
+                <tr><td><code>name</code></td><td><code>string</code></td><td>—</td><td class="desc">표시 + alt.</td></tr>
+                <tr><td><code>coverUrl</code></td><td><code>string | null</code></td><td>—</td><td class="desc">없으면 hue placeholder.</td></tr>
+                <tr><td><code>size</code></td><td><code>'sm' | 'md' | 'lg' | 'xl'</code></td><td><code>'md'</code></td><td class="desc">40 / 64 / 96 / 160px.</td></tr>
+                <tr><td><code>ratio</code></td><td><code>'square' | 'cover'</code></td><td><code>'cover'</code></td><td class="desc">3:4 (cover) 또는 1:1.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <thead><tr><th>상태</th><th>처리</th></tr></thead>
+              <tbody>
+                <tr><td>loaded</td><td class="desc">image fade-in 0.15s</td></tr>
+                <tr><td>error</td><td class="desc">name 머리글자 + 카테고리 hue fallback (자동)</td></tr>
+                <tr><td>loading</td><td class="desc">skeleton (linear-gradient 1.2s loop)</td></tr>
+                <tr><td>a11y</td><td class="desc"><code>alt={name}</code> 필수. 장식이면 <code>alt=""</code> + aria-hidden.</td></tr>
+                <tr><td>lazy</td><td class="desc"><code>loading="lazy"</code> 기본.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Avatar -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">Avatar</span>
+          <span class="path">gns-shared.jsx · Avatar</span>
+          <span class="one-liner">유저 식별 — 항상 원형, 머리글자 fallback.</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>userId</code></td><td><code>string</code></td><td>—</td><td class="desc">키, hash 색상 시드.</td></tr>
+                <tr><td><code>nickname</code></td><td><code>string</code></td><td>—</td><td class="desc">머리글자 + alt.</td></tr>
+                <tr><td><code>avatarUrl</code></td><td><code>string | null</code></td><td>—</td><td class="desc">없으면 색상+머리글자.</td></tr>
+                <tr><td><code>size</code></td><td><code>number</code></td><td><code>32</code></td><td class="desc">px. 24·32·40·56·80 권장.</td></tr>
+                <tr><td><code>role</code></td><td><code>'host' | 'member' | null</code></td><td><code>null</code></td><td class="desc">host면 왕관 ⓟ.</td></tr>
+                <tr><td><code>presence</code></td><td><code>'on' | 'off' | null</code></td><td><code>null</code></td><td class="desc">우하단 점.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <thead><tr><th>요구사항</th><th>구현</th></tr></thead>
+              <tbody>
+                <tr><td>fallback</td><td class="desc">avatarColor + 머리글자 1~2자, 한글/영문 모두 지원.</td></tr>
+                <tr><td>presence</td><td class="desc">2px 보더 (paper) + 8px 점. 색 대비 확보.</td></tr>
+                <tr><td>a11y</td><td class="desc"><code>alt={`${nickname} 아바타`}</code>. presence는 sr-only 텍스트 동반.</td></tr>
+                <tr><td>키보드</td><td class="desc">자체 포커스 X. 부모(카드/링크)가 처리.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">Input · TextField</span>
+          <span class="path">gns-shared.jsx · Input</span>
+          <span class="one-liner">단일 라인 입력. 검증 상태 6종 + helper text.</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>label</code></td><td><code>string</code></td><td>—</td><td class="desc">label 태그 + htmlFor.</td></tr>
+                <tr><td><code>value / onChange</code></td><td><code>string / (v) =&gt; void</code></td><td>—</td><td class="desc">controlled.</td></tr>
+                <tr><td><code>placeholder</code></td><td><code>string</code></td><td>—</td><td class="desc">label 대체 X.</td></tr>
+                <tr><td><code>status</code></td><td><code>'idle' | 'checking' | 'ok' | 'error' | 'warn'</code></td><td><code>'idle'</code></td><td class="desc">우측 아이콘 + 보더.</td></tr>
+                <tr><td><code>helper</code></td><td><code>string</code></td><td>—</td><td class="desc">status별 색.</td></tr>
+                <tr><td><code>maxLength</code></td><td><code>number</code></td><td>—</td><td class="desc">표시 카운터.</td></tr>
+                <tr><td><code>prefix / suffix</code></td><td><code>ReactNode</code></td><td>—</td><td class="desc">e.g. <code>#</code> 호스트 코드.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <thead><tr><th>상태</th><th>스타일 · ARIA</th></tr></thead>
+              <tbody>
+                <tr><td>idle</td><td class="desc">line-2 보더.</td></tr>
+                <tr><td>focus</td><td class="desc">ink 보더 + focus-ring.</td></tr>
+                <tr><td>checking</td><td class="desc">스피너 + <code>aria-busy</code>.</td></tr>
+                <tr><td>ok / error / warn</td><td class="desc">success/danger/warn 보더 + <code>aria-invalid</code> + <code>aria-describedby={helperId}</code>.</td></tr>
+                <tr><td>disabled</td><td class="desc">paper-2 bg · ink-3 텍스트.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chip / Pill / Toggle / Tabs (간단) -->
+      <div class="grid-2" style="margin-top: 8px;">
+        <div class="cell">
+          <h3 class="sub" style="margin-top:4px;">Chip <span class="tagline">필터 / 선택</span></h3>
+          <table class="t" style="margin:0;">
+            <tbody>
+              <tr><td><code>variant</code></td><td><code>default · accent · danger</code></td></tr>
+              <tr><td><code>selected</code></td><td><code>boolean</code> — toggle 외관</td></tr>
+              <tr><td><code>onRemove?</code></td><td>있으면 X 버튼 노출</td></tr>
+              <tr><td>키보드</td><td>Tab focus · Enter toggle · Backspace remove</td></tr>
+              <tr><td>ARIA</td><td><code>role="button"</code> + <code>aria-pressed</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cell">
+          <h3 class="sub" style="margin-top:4px;">Toggle <span class="tagline">on/off</span></h3>
+          <table class="t" style="margin:0;">
+            <tbody>
+              <tr><td><code>checked / onChange</code></td><td>controlled</td></tr>
+              <tr><td><code>label</code></td><td>외부 label과 연결. icon-only 시 <code>aria-label</code></td></tr>
+              <tr><td>키보드</td><td>Space / Enter toggle</td></tr>
+              <tr><td>ARIA</td><td><code>role="switch"</code> + <code>aria-checked</code></td></tr>
+              <tr><td>크기</td><td>32×18 (고정)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cell">
+          <h3 class="sub" style="margin-top:4px;">Tabs <span class="tagline">프로필 등</span></h3>
+          <table class="t" style="margin:0;">
+            <tbody>
+              <tr><td><code>tabs</code></td><td><code>{ id, label, count? }[]</code></td></tr>
+              <tr><td><code>active / onChange</code></td><td>controlled</td></tr>
+              <tr><td>키보드</td><td>← → 이동 · Home/End</td></tr>
+              <tr><td>ARIA</td><td><code>role="tablist"</code> + <code>role="tab"</code> + <code>aria-selected</code></td></tr>
+              <tr><td>URL</td><td>?tab= 와 동기화 권장</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="cell">
+          <h3 class="sub" style="margin-top:4px;">Banner <span class="tagline">로비 공지</span></h3>
+          <table class="t" style="margin:0;">
+            <tbody>
+              <tr><td><code>severity</code></td><td><code>info · warn · critical</code></td></tr>
+              <tr><td><code>dismissible</code></td><td>닫으면 localStorage에 id 기록 (24h)</td></tr>
+              <tr><td><code>action?</code></td><td>"자세히 보기" 등 1개</td></tr>
+              <tr><td>ARIA</td><td><code>role="status"</code> (info) / <code>role="alert"</code> (warn+)</td></tr>
+              <tr><td>위치</td><td>로비 상단 fixed 또는 inline</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §8 권한 매트릭스 ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s8">
+      <div class="sh">
+        <span class="ix">08</span>
+        <h2>권한 매트릭스</h2>
+        <span class="hint">Ops Console L1 · L2 · L3</span>
+      </div>
+      <p class="intro">
+        운영자는 3단계. <strong>L1 모더레이터</strong>(신고 처리), <strong>L2 슈퍼바이저</strong>(제재 발급 · 공지), <strong>L3 관리자</strong>(영구 ban · 점검 · 감사 로그). 상위는 하위 권한을 모두 포함. 모든 ops 액션은 <code>audit_log</code> 에 자동 기록(actor / target / before / after / requestId).
+      </p>
+
+      <table class="t matrix">
+        <thead>
+          <tr>
+            <th style="width:46%;">액션</th>
+            <th class="L1" style="width:18%;"><span class="pill ops">L1</span><br><span class="ink-3 mono" style="font-size:10px;">Moderator</span></th>
+            <th class="L2" style="width:18%;"><span class="pill ops">L2</span><br><span class="ink-3 mono" style="font-size:10px;">Supervisor</span></th>
+            <th class="L3" style="width:18%;"><span class="pill ops">L3</span><br><span class="ink-3 mono" style="font-size:10px;">Admin</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">신고 처리</td></tr>
+          <tr><td>신고 큐 조회 · 상세 보기</td><td class="L1 yes">✓</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>본인에게 신고 할당 · 담당자 변경</td><td class="L1 yes">✓</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>신고 처리 (resolve · dismiss · no_action)</td><td class="L1 yes">✓</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>내부 메모 작성 · 증거 태그 추가</td><td class="L1 yes">✓</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>채팅 메시지 숨김 · 복구</td><td class="L1 yes">✓</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">제재</td></tr>
+          <tr><td>경고 발급 (warning)</td><td class="L1 yes">✓</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>채팅 일시 제한 (chat_mute) ≤ 24h</td><td class="L1 yes">✓</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>채팅 제한 &gt; 24h · 이용 정지 (suspension) ≤ 30일</td><td class="L1 no">—</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>이용 정지 &gt; 30일</td><td class="L1 no">—</td><td class="L2 gated">2-MAN</td><td class="L3 yes">✓</td></tr>
+          <tr><td>영구 정지 (ban)</td><td class="L1 no">—</td><td class="L2 no">—</td><td class="L3 yes">✓</td></tr>
+          <tr><td>제재 해제 · 이의신청 승인</td><td class="L1 no">—</td><td class="L2 gated">해당 제재만</td><td class="L3 yes">✓</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">방 · 사용자 조회</td></tr>
+          <tr><td>사용자 프로필 조회 (운영자 시점)</td><td class="L1 yes">✓</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>활성 방 강제 종료 (moderation)</td><td class="L1 no">—</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>사용자 데이터 export (개인정보 요청)</td><td class="L1 no">—</td><td class="L2 no">—</td><td class="L3 yes">✓</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">공지 · 점검</td></tr>
+          <tr><td>공지 작성 · 발행</td><td class="L1 no">—</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>긴급 공지 broadcast (WS push)</td><td class="L1 no">—</td><td class="L2 gated">L3 승인</td><td class="L3 yes">✓</td></tr>
+          <tr><td>점검 예약 (scheduled)</td><td class="L1 no">—</td><td class="L2 no">—</td><td class="L3 yes">✓</td></tr>
+          <tr><td>긴급 점검 시작 (emergency)</td><td class="L1 no">—</td><td class="L2 no">—</td><td class="L3 yes">✓</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">감사 · 시스템</td></tr>
+          <tr><td>본인이 수행한 액션 조회</td><td class="L1 yes">✓</td><td class="L2 yes">✓</td><td class="L3 yes">✓</td></tr>
+          <tr><td>전체 감사 로그 조회</td><td class="L1 no">—</td><td class="L2 no">—</td><td class="L3 yes">✓</td></tr>
+          <tr><td>운영자 계정 발급 · 권한 변경</td><td class="L1 no">—</td><td class="L2 no">—</td><td class="L3 yes">✓</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="h">2-MAN · gated 액션</div>
+        <span class="pill warn">2-MAN</span> 표시 액션은 <strong>다른 운영자의 승인 필요</strong>. 요청자가 제출 → pending 상태 → 다른 L2+ 운영자가 승인 → 실행. <span class="pill warn">L3 승인</span>은 단방향: L2가 제출하면 L3 한 명만 승인 가능. 모두 audit log에 양쪽 actor 기록.
+      </div>
+
+    </section>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §9 환경 변수 + 외부 의존성 ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s9">
+      <div class="sh">
+        <span class="ix">09</span>
+        <h2>환경 변수 + 외부 의존성</h2>
+        <span class="hint">.env · third-party</span>
+      </div>
+      <p class="intro">
+        모든 secret은 <code>.env</code> 가 아닌 <strong>시크릿 매니저</strong>(AWS Secrets / Vault) 에서 주입. 로컬 개발용 <code>.env.local</code> 은 git ignore. 이 표는 어떤 키가 필요한지만 명시.
+      </p>
+
+      <h3 class="sub">서버 환경 변수</h3>
+      <table class="t">
+        <thead><tr><th style="width:280px;">키</th><th style="width:90px;">필수</th><th style="width:140px;">예시</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">코어</td></tr>
+          <tr><td><code>DATABASE_URL</code></td><td><span class="pill required">REQ</span></td><td><code>postgres://…</code></td><td class="desc">Postgres 15+. 읽기 replica는 <code>DATABASE_READ_URL</code>.</td></tr>
+          <tr><td><code>REDIS_URL</code></td><td><span class="pill required">REQ</span></td><td><code>redis://…</code></td><td class="desc">세션 · rate limit · WS presence.</td></tr>
+          <tr><td><code>JWT_ACCESS_SECRET</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">access JWT 서명. 32바이트+ 랜덤.</td></tr>
+          <tr><td><code>JWT_REFRESH_SECRET</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">refresh JWT 서명. access와 분리.</td></tr>
+          <tr><td><code>WS_TOKEN_SECRET</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">60초 단기 WS 토큰.</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">OAuth providers</td></tr>
+          <tr><td><code>OAUTH_DISCORD_CLIENT_ID</code></td><td><span class="pill required">REQ</span></td><td><code>1234…</code></td><td class="desc"><a href="https://discord.com/developers" target="_blank">Discord Developer Portal</a> → Application.</td></tr>
+          <tr><td><code>OAUTH_DISCORD_CLIENT_SECRET</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">scope: <code>identify email</code>.</td></tr>
+          <tr><td><code>OAUTH_GOOGLE_CLIENT_ID</code></td><td><span class="pill required">REQ</span></td><td><code>…apps.googleusercontent.com</code></td><td class="desc">Google Cloud Console → OAuth 2.0.</td></tr>
+          <tr><td><code>OAUTH_GOOGLE_CLIENT_SECRET</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">scope: <code>openid email profile</code>.</td></tr>
+          <tr><td><code>OAUTH_STEAM_API_KEY</code></td><td><span class="pill optional">OPT</span></td><td>—</td><td class="desc">OpenID 2.0 사용. API key는 핸들 조회용.</td></tr>
+          <tr><td><code>OAUTH_REDIRECT_BASE</code></td><td><span class="pill required">REQ</span></td><td><code>https://gns.gg</code></td><td class="desc">콜백 prefix. <code>/auth/callback/:provider</code>.</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">메일 · 알림</td></tr>
+          <tr><td><code>EMAIL_PROVIDER</code></td><td><span class="pill required">REQ</span></td><td><code>resend</code></td><td class="desc"><code>resend | postmark | ses</code>.</td></tr>
+          <tr><td><code>EMAIL_API_KEY</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">신고 처리 결과 · 1:1 답변 · 이메일 인증.</td></tr>
+          <tr><td><code>EMAIL_FROM</code></td><td><span class="pill required">REQ</span></td><td><code>noreply@gns.gg</code></td><td class="desc">SPF/DKIM 설정 필수.</td></tr>
+          <tr><td><code>WEB_PUSH_VAPID_PUBLIC</code></td><td><span class="pill optional">OPT</span></td><td>—</td><td class="desc">브라우저 푸시 (P1). <a href="https://web.dev/articles/push-notifications-web-push-protocol" target="_blank">VAPID</a>.</td></tr>
+          <tr><td><code>WEB_PUSH_VAPID_PRIVATE</code></td><td><span class="pill optional">OPT</span></td><td>—</td><td class="desc">동일.</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">스토리지 · CDN</td></tr>
+          <tr><td><code>S3_BUCKET</code></td><td><span class="pill required">REQ</span></td><td><code>gns-uploads</code></td><td class="desc">아바타 · 신고 첨부.</td></tr>
+          <tr><td><code>S3_REGION</code></td><td><span class="pill required">REQ</span></td><td><code>ap-northeast-2</code></td><td class="desc">서울 리전 권장.</td></tr>
+          <tr><td><code>CDN_BASE_URL</code></td><td><span class="pill required">REQ</span></td><td><code>https://cdn.gns.gg</code></td><td class="desc">CloudFront/Cloudflare.</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">관측성</td></tr>
+          <tr><td><code>SENTRY_DSN</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">에러 트래킹.</td></tr>
+          <tr><td><code>SENTRY_DSN_FRONTEND</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">브라우저용 DSN 분리.</td></tr>
+          <tr><td><code>LOG_LEVEL</code></td><td><span class="pill optional">OPT</span></td><td><code>info</code></td><td class="desc"><code>debug | info | warn | error</code>.</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">모더레이션</td></tr>
+          <tr><td><code>BANNED_WORDS_URL</code></td><td><span class="pill required">REQ</span></td><td><code>s3://…/banned.txt</code></td><td class="desc">닉네임 / 채팅 1차 필터. 30분마다 reload.</td></tr>
+          <tr><td><code>MODERATION_API_KEY</code></td><td><span class="pill optional">OPT</span></td><td>—</td><td class="desc">2차 분류 API (P1).</td></tr>
+
+          <tr><td colspan="4" style="background: var(--paper-2); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-3); padding: 6px 12px;">법무 · 게임 카탈로그</td></tr>
+          <tr><td><code>DPO_EMAIL</code></td><td><span class="pill required">REQ</span></td><td><code>dpo@gns.gg</code></td><td class="desc">개인정보처리방침에 표시되는 책임자.</td></tr>
+          <tr><td><code>YOUTH_PROTECTION_OFFICER</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">국내 서비스 법적 의무.</td></tr>
+          <tr><td><code>GAME_CATALOG_PROVIDER</code></td><td><span class="pill required">REQ</span></td><td><code>igdb</code></td><td class="desc">158K+ 카탈로그. <a href="https://www.igdb.com/api" target="_blank">IGDB</a> 또는 자체 ingest.</td></tr>
+          <tr><td><code>GAME_CATALOG_API_KEY</code></td><td><span class="pill required">REQ</span></td><td>—</td><td class="desc">카탈로그 sync.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">클라이언트 환경 변수 <span class="tagline">VITE_*</span></h3>
+      <table class="t">
+        <thead><tr><th style="width:280px;">키</th><th style="width:90px;">필수</th><th>설명</th></tr></thead>
+        <tbody>
+          <tr><td><code>VITE_API_BASE</code></td><td><span class="pill required">REQ</span></td><td class="desc"><code>https://api.gns.gg/v1</code></td></tr>
+          <tr><td><code>VITE_WS_BASE</code></td><td><span class="pill required">REQ</span></td><td class="desc"><code>wss://api.gns.gg/v1/ws</code></td></tr>
+          <tr><td><code>VITE_CDN_BASE</code></td><td><span class="pill required">REQ</span></td><td class="desc">정적 자산 prefix.</td></tr>
+          <tr><td><code>VITE_SENTRY_DSN</code></td><td><span class="pill required">REQ</span></td><td class="desc">프론트엔드 에러.</td></tr>
+          <tr><td><code>VITE_BUILD_VERSION</code></td><td><span class="pill required">REQ</span></td><td class="desc"><code>X-Client-Version</code> 헤더로 전송. <code>git describe --tags</code>.</td></tr>
+          <tr><td><code>VITE_WEB_PUSH_VAPID_PUBLIC</code></td><td><span class="pill optional">OPT</span></td><td class="desc">웹 푸시 등록.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">외부 의존성 매트릭스</h3>
+      <table class="t">
+        <thead><tr><th style="width:170px;">서비스</th><th style="width:120px;">용도</th><th style="width:90px;">중요도</th><th>장애 시 fallback</th></tr></thead>
+        <tbody>
+          <tr><td>Discord OAuth</td><td>로그인 (주요)</td><td><span class="pill solid">CRITICAL</span></td><td class="desc">다른 provider로 로그인 안내 + status banner.</td></tr>
+          <tr><td>Google OAuth</td><td>로그인 (대체)</td><td><span class="pill solid">CRITICAL</span></td><td class="desc">동일.</td></tr>
+          <tr><td>Steam OpenID</td><td>로그인 + 게임 ID</td><td><span class="pill warn">HIGH</span></td><td class="desc">로그인은 다른 provider로, ID 연결만 일시 비활성.</td></tr>
+          <tr><td>이메일 (Resend 등)</td><td>알림 · 인증</td><td><span class="pill warn">HIGH</span></td><td class="desc">큐에 적재 후 재시도 (5회 backoff).</td></tr>
+          <tr><td>IGDB · 게임 카탈로그</td><td>158K+ 게임</td><td><span class="pill warn">HIGH</span></td><td class="desc">로컬 캐시(7일) + 정적 fallback.</td></tr>
+          <tr><td>S3 / CDN</td><td>이미지</td><td><span class="pill solid">CRITICAL</span></td><td class="desc">아바타는 placeholder. 신고 첨부는 임시 큐.</td></tr>
+          <tr><td>Sentry</td><td>관측성</td><td><span class="pill optional">LOW</span></td><td class="desc">로컬 로그만 남기고 다음 deploy.</td></tr>
+          <tr><td>Web Push (브라우저)</td><td>P1 알림</td><td><span class="pill optional">LOW</span></td><td class="desc">사이트 내 알림 + 이메일로 대체.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">데이터 보존 · 법적 요건 <span class="tagline">국내 서비스 의무</span></h3>
+      <table class="t">
+        <thead><tr><th style="width:240px;">데이터</th><th style="width:140px;">보존 기간</th><th>근거 · 처리</th></tr></thead>
+        <tbody>
+          <tr><td>활성 계정</td><td>가입 기간 동안</td><td class="desc">서비스 제공.</td></tr>
+          <tr><td>탈퇴 계정 (비식별화)</td><td>탈퇴 후 30일</td><td class="desc">grace period. 복구 가능.</td></tr>
+          <tr><td>접속 로그 (IP · UA)</td><td>3개월</td><td class="desc">통신비밀보호법 / 정보통신망법.</td></tr>
+          <tr><td>제재 이력</td><td>3년</td><td class="desc">재신청 방어 · 분쟁 대응.</td></tr>
+          <tr><td>채팅 메시지</td><td>방 종료 후 30일</td><td class="desc">신고 처리 SLA 7일 + 이의신청 30일.</td></tr>
+          <tr><td>신고 기록</td><td>3년</td><td class="desc">패턴 분석 · 운영 감사.</td></tr>
+          <tr><td>이메일 (선택 입력)</td><td>탈퇴 시 즉시 삭제</td><td class="desc">법적 보존 대상 아님.</td></tr>
+        </tbody>
+      </table>
+
+    </section>
+
+
+    <!-- ────────────────────────────────────────────────────── -->
+    <!-- ─── §10 반응형 시스템 ─── -->
+    <!-- ────────────────────────────────────────────────────── -->
+    <section class="s" id="s10">
+      <div class="sh">
+        <span class="ix">10</span>
+        <h2>반응형 시스템</h2>
+        <span class="hint">mobile · tablet · desktop</span>
+      </div>
+      <p class="intro">
+        GNS 는 <strong>3-tier 반응형</strong>이다. 데스크탑 디자인이 정본이고, 좁은 viewport 에선 정해진 규칙대로 reflow + 컴포넌트 치환. <strong>Ops Console 은 데스크탑 전용</strong> — <code>apps/ops</code> 는 반응형 작업 대상 아님. PWA · 가로 회전은 v1 범위 밖.
+      </p>
+
+      <h3 class="sub">브레이크포인트 <span class="tagline">Tailwind sm/md/lg/xl 와 정렬</span></h3>
+      <table class="t">
+        <thead>
+          <tr>
+            <th style="width:120px;">tier</th>
+            <th style="width:180px;">range</th>
+            <th style="width:90px;">tailwind</th>
+            <th>규칙</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill solid">MOBILE</span></td>
+            <td><code>320–767px</code></td>
+            <td><code>(base)</code></td>
+            <td class="desc">1-column · TopBar 56px · 햄버거 Drawer · 풀스크린 Sheet (Modal 대체) · 호버 X · 44px hit target · stack vertical.</td>
+          </tr>
+          <tr>
+            <td><span class="pill">TABLET</span></td>
+            <td><code>768–1279px</code></td>
+            <td><code>sm: / md:</code></td>
+            <td class="desc">2-column 가능 · TopBar 64px · 데스크탑 사이드바 축소형 · 모바일 컴포넌트 그대로 + 여백 확장.</td>
+          </tr>
+          <tr>
+            <td><span class="pill">DESKTOP</span></td>
+            <td><code>1280px+</code></td>
+            <td><code>lg: / xl:</code></td>
+            <td class="desc">현 디자인 정본 · 3-column · 호버 인터랙션 · 사이드바 고정 · TopBar 72px.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <div class="h">디자인 정본 = desktop (1280+)</div>
+        모든 화면은 데스크탑이 정본. 모바일 / 태블릿은 <strong>이 정본에서 축소 · 재배치</strong>한 결과다. 모바일을 위해 데스크탑을 바꾸지 마라. 모바일 전용 변형이 필요하면 별도 컴포넌트 / 브레이크포인트 분기로.
+      </div>
+
+      <h3 class="sub">반응형 토큰 추가 <span class="tagline">packages/tokens 보강</span></h3>
+<pre class="code">{
+  <span class="c">// 브레이크포인트 (CSS 미디어쿼리 + tailwind preset 동시 생성)</span>
+  <span class="st">"breakpoint"</span>: {
+    <span class="st">"sm"</span>:  <span class="st">"768px"</span>,
+    <span class="st">"md"</span>:  <span class="st">"1024px"</span>,
+    <span class="st">"lg"</span>:  <span class="st">"1280px"</span>,     <span class="c">// desktop 시작 = 디자인 정본</span>
+    <span class="st">"xl"</span>:  <span class="st">"1536px"</span>
+  },
+
+  <span class="c">// 컨테이너 최대 폭 (각 tier 별 padding 포함)</span>
+  <span class="st">"container"</span>: {
+    <span class="st">"mobile"</span>:  { <span class="st">"max"</span>: <span class="st">"100%"</span>,   <span class="st">"pad"</span>: <span class="st">"16px"</span> },
+    <span class="st">"tablet"</span>:  { <span class="st">"max"</span>: <span class="st">"720px"</span>,  <span class="st">"pad"</span>: <span class="st">"24px"</span> },
+    <span class="st">"desktop"</span>: { <span class="st">"max"</span>: <span class="st">"1240px"</span>, <span class="st">"pad"</span>: <span class="st">"40px"</span> }
+  },
+
+  <span class="c">// 터치 hit target (모든 인터랙티브 요소 최소값)</span>
+  <span class="st">"hit"</span>: { <span class="st">"min"</span>: <span class="st">"44px"</span> },
+
+  <span class="c">// fluid display type — clamp(min, fluid, max)</span>
+  <span class="st">"display"</span>: {
+    <span class="st">"hero"</span>:    <span class="st">"clamp(36px, 5vw + 16px, 84px)"</span>,
+    <span class="st">"page"</span>:    <span class="st">"clamp(28px, 3vw + 12px, 56px)"</span>,
+    <span class="st">"section"</span>: <span class="st">"clamp(20px, 1.6vw + 12px, 28px)"</span>
+  },
+
+  <span class="c">// iOS safe-area inset</span>
+  <span class="st">"safe"</span>: {
+    <span class="st">"top"</span>:    <span class="st">"env(safe-area-inset-top)"</span>,
+    <span class="st">"bottom"</span>: <span class="st">"env(safe-area-inset-bottom)"</span>,
+    <span class="st">"left"</span>:   <span class="st">"env(safe-area-inset-left)"</span>,
+    <span class="st">"right"</span>:  <span class="st">"env(safe-area-inset-right)"</span>
+  }
+}</pre>
+
+      <h3 class="sub">신규 컴포넌트 <span class="tagline">packages/ui · 4종 추가</span></h3>
+
+      <!-- Sheet -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">Sheet · 신규</span>
+          <span class="path">packages/ui · Sheet</span>
+          <span class="one-liner">모바일에서 Modal 의 디폴트 대체. drag handle · snap points · scroll lock.</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>open</code></td><td><code>boolean</code></td><td>—</td><td class="desc">controlled.</td></tr>
+                <tr><td><code>onClose</code></td><td><code>() =&gt; void</code></td><td>—</td><td class="desc">backdrop · swipe-down · X · Esc.</td></tr>
+                <tr><td><code>title</code></td><td><code>string</code></td><td>—</td><td class="desc">상단 헤더. aria-labelledby 자동.</td></tr>
+                <tr><td><code>snapPoints</code></td><td><code>('auto' | number | string)[]</code></td><td><code>['auto']</code></td><td class="desc">예: <code>['40%', '90%']</code> — 다단계 drag.</td></tr>
+                <tr><td><code>dragHandle</code></td><td><code>boolean</code></td><td><code>true</code></td><td class="desc">상단 손잡이 노출.</td></tr>
+                <tr><td><code>dismissible</code></td><td><code>boolean</code></td><td><code>true</code></td><td class="desc">false 면 swipe-down · backdrop click 무효.</td></tr>
+                <tr><td><code>preventCloseOnDirty</code></td><td><code>boolean</code></td><td><code>false</code></td><td class="desc">폼이 더러우면 확인 다이얼로그.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <thead><tr><th>요구사항</th><th>구현</th></tr></thead>
+              <tbody>
+                <tr><td>role</td><td class="desc"><code>role="dialog"</code> + <code>aria-modal="true"</code></td></tr>
+                <tr><td>focus trap</td><td class="desc">open 시 첫 focusable · close 시 trigger 복귀</td></tr>
+                <tr><td>swipe</td><td class="desc">handle 또는 빈 영역 drag 50% 시 dismiss · velocity 고려</td></tr>
+                <tr><td>scroll lock</td><td class="desc">body overflow:hidden · 시트 내부만 스크롤 가능</td></tr>
+                <tr><td>safe-area</td><td class="desc">bottom 에 <code>env(safe-area-inset-bottom)</code></td></tr>
+                <tr><td>desktop fallback</td><td class="desc">lg+ 에선 자동으로 Modal 처럼 렌더 (또는 disable=desktop)</td></tr>
+                <tr><td>animation</td><td class="desc">slide-up 0.25s · reduced-motion 시 fade only</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">Drawer · 신규</span>
+          <span class="path">packages/ui · Drawer</span>
+          <span class="one-liner">좌/우 슬라이드 패널. 햄버거 메뉴 · 알림 패널의 모바일 베이스.</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>open / onClose</code></td><td>—</td><td>—</td><td class="desc">controlled.</td></tr>
+                <tr><td><code>side</code></td><td><code>'left' | 'right'</code></td><td><code>'left'</code></td><td class="desc">햄버거=left, 알림=right.</td></tr>
+                <tr><td><code>width</code></td><td><code>number | string</code></td><td><code>'min(85vw, 350px)'</code></td><td class="desc">기본은 모바일 친화 폭.</td></tr>
+                <tr><td><code>title</code></td><td><code>string</code></td><td>—</td><td class="desc">aria-labelledby.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <tbody>
+                <tr><td>role</td><td class="desc"><code>role="dialog"</code> + <code>aria-modal="true"</code></td></tr>
+                <tr><td>focus trap</td><td class="desc">Sheet 와 동일</td></tr>
+                <tr><td>swipe close</td><td class="desc">side 방향으로 drag → close</td></tr>
+                <tr><td>backdrop</td><td class="desc">click → close · Esc → close</td></tr>
+                <tr><td>safe-area</td><td class="desc">side=left 면 left inset · right 면 right inset</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ActionSheet -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">ActionSheet · 신규</span>
+          <span class="path">packages/ui · ActionSheet</span>
+          <span class="one-liner">데스크탑 호버 ⋯ 메뉴의 모바일 대체. 풀폭 하단 시트.</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>open / onClose</code></td><td>—</td><td>—</td><td class="desc">controlled.</td></tr>
+                <tr><td><code>title</code></td><td><code>string</code></td><td>—</td><td class="desc">선택 — 상단 안내 문구.</td></tr>
+                <tr><td><code>actions</code></td><td><code>ActionItem[]</code></td><td>—</td><td class="desc">각 항목 = <code>{ label, icon?, tone?, onClick, disabled? }</code>.</td></tr>
+                <tr><td><code>cancelLabel</code></td><td><code>string</code></td><td><code>'취소'</code></td><td class="desc">맨 아래 분리 cancel 버튼.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <tbody>
+                <tr><td>role</td><td class="desc"><code>role="menu"</code> + 각 항목 <code>role="menuitem"</code></td></tr>
+                <tr><td>키보드</td><td class="desc">↑↓ 이동 · Enter 선택 · Esc 닫기</td></tr>
+                <tr><td>tone</td><td class="desc"><code>danger</code> 액션은 빨간색 + 한 칸 위 separator</td></tr>
+                <tr><td>desktop</td><td class="desc">lg+ 에선 Popover (앵커 기준 드롭다운) 로 자동 변환</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SegmentedControl -->
+      <div class="spec">
+        <div class="spec-h">
+          <span class="name">SegmentedControl · 신규</span>
+          <span class="path">packages/ui · SegmentedControl</span>
+          <span class="one-liner">Tabs 의 모바일 변형 (2~4 옵션) · 5+ 면 자동으로 scroll Tabs.</span>
+        </div>
+        <div class="spec-body">
+          <div class="col">
+            <h4>Props</h4>
+            <table class="t">
+              <thead><tr><th>name</th><th>type</th><th>default</th><th>설명</th></tr></thead>
+              <tbody>
+                <tr><td><code>options</code></td><td><code>{ id, label, count? }[]</code></td><td>—</td><td class="desc">2~4 권장. 5+ 면 자동 scroll Tabs.</td></tr>
+                <tr><td><code>value / onChange</code></td><td><code>string / (id) =&gt; void</code></td><td>—</td><td class="desc">controlled.</td></tr>
+                <tr><td><code>fullWidth</code></td><td><code>boolean</code></td><td><code>true</code></td><td class="desc">모바일에선 fullWidth 가 디폴트.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col">
+            <h4>States · A11y</h4>
+            <table class="t">
+              <tbody>
+                <tr><td>role</td><td class="desc"><code>role="tablist"</code> + 옵션 <code>role="tab"</code> + <code>aria-selected</code></td></tr>
+                <tr><td>키보드</td><td class="desc">← → 이동 · Home / End</td></tr>
+                <tr><td>active</td><td class="desc">ink 배경 + paper 텍스트 · 부드러운 transition 0.15s</td></tr>
+                <tr><td>desktop fallback</td><td class="desc">lg+ 에선 기존 Tabs 와 동일 렌더 OK</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="sub">기존 컴포넌트 — 모바일 확장 규칙 <span class="tagline">§7 컴포넌트 명세 보강</span></h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:140px;">컴포넌트</th><th style="width:120px;">변경 종류</th><th>모바일 동작</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Modal</code></td><td><span class="pill solid">치환</span></td>
+            <td class="desc">기본은 <code>variant="auto"</code> — 모바일에선 <code>Sheet</code> 로 자동 렌더 · 데스크탑에선 기존 다이얼로그. 짧은 확인 다이얼로그는 <code>variant="dialog"</code> 명시.</td>
+          </tr>
+          <tr>
+            <td><code>Button</code></td><td><span class="pill">size scale</span></td>
+            <td class="desc">데스크탑 sm/md/lg = 32/36/44 → 모바일 sm/md/lg = 40/44/52. icon-only 는 모바일에서 항상 44×44. <code>type="submit"</code> 풀폭 버튼은 fullWidth 자동 적용.</td>
+          </tr>
+          <tr>
+            <td><code>Input</code></td><td><span class="pill warn">엣지</span></td>
+            <td class="desc">iOS 자동 줌 방지 — 모바일에서 <code>font-size: 16px</code> 강제 (시각적으로 작게 보이려면 padding/transform 으로 보정).</td>
+          </tr>
+          <tr>
+            <td><code>Tabs</code></td><td><span class="pill">overflow 모드</span></td>
+            <td class="desc">5+ 탭 · 모바일 → <code>overflow="scroll"</code> 자동 적용 (좌우 fade · scroll snap · drag). 2~4 탭은 <code>SegmentedControl</code> 로 치환 고려.</td>
+          </tr>
+          <tr>
+            <td><code>Toast</code></td><td><span class="pill">위치</span></td>
+            <td class="desc">데스크탑 우하단 → 모바일 상단 stacking · safe-area-top 보정. 풀폭(좌우 16px 마진).</td>
+          </tr>
+          <tr>
+            <td><code>Chip</code></td><td><span class="pill">컨테이너</span></td>
+            <td class="desc">로비 필터 등 가로 chip 행 → 모바일 <code>overflow-x: auto</code> + scroll snap + 좌우 fade. drag scroll 활성.</td>
+          </tr>
+          <tr>
+            <td><code>Toggle</code></td><td><span class="pill">크기</span></td>
+            <td class="desc">데스크탑 32×18 → 모바일 44×24 (hit target 만족).</td>
+          </tr>
+          <tr>
+            <td><code>Banner</code></td><td><span class="pill">레이아웃</span></td>
+            <td class="desc">모바일에서 풀폭. dismiss 버튼 hit target 44.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">레이아웃 reflow 규칙 <span class="tagline">화면별</span></h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:160px;">surface</th><th style="width:200px;">desktop (정본)</th><th>mobile</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>AppShell</td>
+            <td class="desc">TopBar 72px (로고 · 검색 · 필터 · 알림 · 프로필) + 본문</td>
+            <td class="desc">TopBar 56px (로고 · 종 · ☰) + 본문 + 햄버거 Drawer (좌, 메뉴 + 프로필) + 알림 Drawer (우, 풀높이).</td>
+          </tr>
+          <tr>
+            <td>로비</td>
+            <td class="desc">4~5 column 카드 그리드 + 필터 행</td>
+            <td class="desc">1 column (좁은 2-up 옵션) · 필터 chip 가로 스크롤 + "더 보기" 시트 · 검색은 풀스크린 검색 모드 (TopBar 돋보기 또는 햄버거).</td>
+          </tr>
+          <tr>
+            <td>방</td>
+            <td class="desc">3 column (멤버 · 채팅 · 게임정보) 동시 표시</td>
+            <td class="desc">채팅 풀스크린 · 상단 TopBar 에 방 제목 + 멤버 수 (탭 → 멤버 Sheet) · ⋯ 메뉴 → 게임정보 Sheet · 강퇴는 멤버 Sheet 내 ActionSheet.</td>
+          </tr>
+          <tr>
+            <td>프로필</td>
+            <td class="desc">가로 6 탭 + 본문</td>
+            <td class="desc">scroll Tabs 또는 SegmentedControl (4 이하만 노출) + 본문 stack. 프로필 카드는 풀폭.</td>
+          </tr>
+          <tr>
+            <td>방 만들기</td>
+            <td class="desc">단일 Modal · 모든 필드 동시 노출</td>
+            <td class="desc">3 step Sheet — (1) 게임 선택 (2) 제목/인원 (3) 설명/공개. 상단 진행률 인디케이터.</td>
+          </tr>
+          <tr>
+            <td>알림 패널</td>
+            <td class="desc">우상단 Popover</td>
+            <td class="desc">우측 Drawer 풀높이 · 종 아이콘이 트리거.</td>
+          </tr>
+          <tr>
+            <td>정책 페이지</td>
+            <td class="desc">좌 TOC + 우 본문</td>
+            <td class="desc">상단 sticky jump menu (Select 또는 SegmentedControl) + 본문 풀폭. font-size 16px / line-height 1.7.</td>
+          </tr>
+          <tr>
+            <td>오류 화면</td>
+            <td class="desc">중앙 정렬 카드</td>
+            <td class="desc">동일 (중앙 정렬은 잘 reflow 됨) · CTA 버튼 fullWidth.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">인터랙션 패턴 치환 <span class="tagline">호버 없는 환경 대응</span></h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:200px;">desktop 패턴</th><th>mobile 대체</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>메시지 호버 시 ⋯ 등장</td><td class="desc">⋯ 버튼 <strong>항상 노출</strong> (우측 작게) → 탭 시 ActionSheet (신고 · 숨기기 · 복사).</td></tr>
+          <tr><td>카드 호버 시 테두리 + shadow</td><td class="desc">호버 없음 · 탭 직후 <strong>0.12s active state</strong> (약간 어두워짐). iOS tap-highlight 비활성 후 자체 처리.</td></tr>
+          <tr><td>우클릭 컨텍스트 메뉴</td><td class="desc">⋯ 버튼 → ActionSheet. 미리 길게 누르기(long-press) 는 사용 안 함 — 발견성 낮음.</td></tr>
+          <tr><td>툴팁 (호버 시 작은 라벨)</td><td class="desc">모바일에선 노출 안 함 · 아이콘 옆 텍스트 라벨로 대체하거나 도움말 모달.</td></tr>
+          <tr><td>드래그 정렬</td><td class="desc">v1 범위 밖 — 모바일에서 활성화하지 마라.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 class="sub">키보드 · safe-area · viewport <span class="tagline">모바일 엣지</span></h3>
+      <div class="callout warn">
+        <div class="h">채팅 입력 키보드 처리</div>
+        모바일 키보드 올라올 때 입력창은 키보드 위에 sticky, 메시지 영역은 자동 스크롤(최신 메시지 보이게). iOS Safari 의 <code>window.innerHeight</code> 버그를 피하려면 <code>window.visualViewport</code> API 사용. 키보드 dismiss 시 viewport 복구.
+      </div>
+      <div class="callout">
+        <div class="h">iOS Safe Area Insets</div>
+        TopBar 상단 padding 에 <code>env(safe-area-inset-top)</code>, 채팅 입력 / 풀스크린 Sheet 하단에 <code>env(safe-area-inset-bottom)</code>. 메타 viewport 에 <code>viewport-fit=cover</code> 필수.
+      </div>
+      <div class="callout">
+        <div class="h">가로 회전 안내 (세로 전용)</div>
+        가로 회전 감지 시 <strong>차단은 X · 안내 토스트만</strong>. "세로 모드로 사용해 주세요" + 회전 아이콘. <code>matchMedia('(orientation: landscape)')</code> 사용.
+      </div>
+      <div class="callout">
+        <div class="h">viewport meta</div>
+<pre style="margin: 6px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink); background: var(--paper-hi); padding: 8px 12px; border-left: 2px solid var(--ink); white-space: pre;">&lt;meta name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"&gt;</pre>
+        <code>user-scalable=no</code> 또는 <code>maximum-scale</code> 설정 금지 — 접근성 위반.
+      </div>
+
+      <h3 class="sub">반응형 테스트 매트릭스 <span class="tagline">Playwright + Storybook</span></h3>
+      <table class="t">
+        <thead>
+          <tr><th style="width:140px;">device</th><th style="width:140px;">viewport</th><th>커버 범위</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>iPhone 14</code></td><td><code>390 × 844</code></td><td class="desc">모바일 정본 viewport · 모든 e2e 시나리오 실행.</td></tr>
+          <tr><td><code>iPhone SE</code></td><td><code>375 × 667</code></td><td class="desc">최소 폭 · 키보드 가림 시나리오.</td></tr>
+          <tr><td><code>Galaxy S22</code></td><td><code>360 × 800</code></td><td class="desc">Android 표준.</td></tr>
+          <tr><td><code>iPad Mini</code></td><td><code>768 × 1024</code></td><td class="desc">태블릿 진입 — 2-column 동작 확인.</td></tr>
+          <tr><td><code>iPad Pro</code></td><td><code>1024 × 1366</code></td><td class="desc">태블릿 최대 · 데스크탑 진입 직전.</td></tr>
+          <tr><td><code>Desktop 1280</code></td><td><code>1280 × 800</code></td><td class="desc">데스크탑 최소 — 디자인 정본.</td></tr>
+          <tr><td><code>Desktop 1920</code></td><td><code>1920 × 1080</code></td><td class="desc">대형 모니터.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout ok">
+        <div class="h">v1 범위 밖 (M5 이후 재검토)</div>
+        PWA · 홈 화면 설치 · 가로 모드 · 햅틱 피드백(Android Vibration API) · long-press · pinch zoom · 다크모드 시스템 설정 자동 감지.
+      </div>
+
+    </section>
+
+
+    <!-- ─── Footer ─── -->
+    <footer class="foot">
+      <div class="item"><strong>GNS</strong> · ENGINEERING HANDOFF v1.1</div>
+      <div class="item">2026-05-26 · + 반응형 시스템 (§10)</div>
+      <div class="item">questions → <strong>#proj-gns-eng</strong></div>
+      <div class="item" style="margin-left:auto;">디자인 정본 · <a href="GNS Prototype.html" style="color: var(--accent); text-decoration: underline;">GNS Prototype.html</a></div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+  // ─── Tabs (token export) ───
+  document.querySelectorAll('#tokens .tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.tab;
+      document.querySelectorAll('#tokens .tab').forEach(t => t.classList.toggle('on', t === tab));
+      document.querySelectorAll('#tokens .panel').forEach(p => p.classList.toggle('on', p.dataset.panel === id));
+    });
+  });
+</script>
+
+</body>
+</html>

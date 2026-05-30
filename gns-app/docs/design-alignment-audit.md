@@ -4,9 +4,9 @@ Date: 2026-05-29
 
 Source of truth:
 
-- `/Users/gloz/Documents/gns/design_handoff_gns/docs/design/GNS Handoff.html`
-- `/Users/gloz/Documents/gns/design_handoff_gns/docs/design/GNS Responsive Gap.html`
-- `/Users/gloz/Documents/gns/design_handoff_gns/docs/design/src/*.jsx`
+- `/Users/gloz/Documents/gns/design-handoff/docs/design/GNS Handoff.html`
+- `/Users/gloz/Documents/gns/design-handoff/docs/design/GNS Responsive Gap.html`
+- `/Users/gloz/Documents/gns/design-handoff/docs/design/src/*.jsx`
 
 Current implementation:
 

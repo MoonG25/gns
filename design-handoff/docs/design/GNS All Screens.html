@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>GNS · All Screens (Design Canvas)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<style>
+  html, body { background: #f0eee9; }
+  #root { min-height: 100vh; position: relative; z-index: 2; }
+  /* Suppress GNS body noise/gradient inside the design canvas — the canvas
+     has its own neutral grid bg, and the radial gradients on body would
+     bleed under every artboard. */
+  body { background-image: none !important; }
+  body::before { display: none !important; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<!-- GNS design system + screens -->
+<script type="text/babel" src="gns-tokens.jsx"></script>
+<script type="text/babel" src="gns-shared.jsx"></script>
+<script type="text/babel" src="gns-three.jsx"></script>
+<script type="text/babel" src="gns-interactions.jsx"></script>
+<script type="text/babel" src="gns-shell.jsx"></script>
+<script type="text/babel" src="gns-lobby.jsx"></script>
+<script type="text/babel" src="gns-room.jsx"></script>
+<script type="text/babel" src="gns-modals.jsx"></script>
+<script type="text/babel" src="gns-screens.jsx"></script>
+<script type="text/babel" src="gns-extra-screens.jsx"></script>
+<script type="text/babel" src="gns-p0-screens.jsx"></script>
+<script type="text/babel" src="gns-p0-modals.jsx"></script>
+<script type="text/babel" src="gns-p1-screens.jsx"></script>
+<script type="text/babel" src="gns-p1-modals.jsx"></script>
+<script type="text/babel" src="gns-p2-screens.jsx"></script>
+<!-- Canvas + composition -->
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="gns-all-canvas.jsx"></script>
+</body>
+</html>

@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>GNS · Responsive Gap (Mobile/Tablet)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+  :root {
+    --bg: #f4f4f5;
+    --paper: #fafafa;
+    --paper-hi: #ffffff;
+    --paper-2: #e4e4e7;
+    --line: #18181b;
+    --line-2: rgba(24,24,27,0.10);
+    --line-3: rgba(24,24,27,0.05);
+    --ink: #09090b;
+    --ink-2: #3f3f46;
+    --ink-3: #71717a;
+    --ink-4: #a1a1aa;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --success: #10b981;
+    --accent: #c4452e;
+    --p0: #c4452e;
+    --p1: #c87a1e;
+    --p2: #71717a;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  body {
+    background-image:
+      repeating-linear-gradient(0deg, var(--line-3) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, var(--line-3) 0 1px, transparent 1px 28px);
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 56px 40px 80px;
+  }
+
+  /* Header */
+  header.top {
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+  header.top .meta {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  header.top .meta strong { color: var(--ink); font-weight: 600; }
+  header.top .spacer { flex: 1; }
+
+  h1.doctitle {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 44px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+  }
+  h1.doctitle .dim { color: var(--ink-3); font-weight: 400; }
+  .lede {
+    font-size: 15px;
+    color: var(--ink-2);
+    max-width: 760px;
+    margin: 0 0 40px;
+    line-height: 1.55;
+  }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  /* Decisions band */
+  .decisions {
+    border: 1px solid var(--ink);
+    background: var(--paper-hi);
+    margin-bottom: 40px;
+  }
+  .decisions .dh {
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .decisions .dh .badge {
+    background: var(--success);
+    color: var(--paper);
+    padding: 2px 7px;
+    font-weight: 700;
+  }
+  .decisions .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .decisions .grid .item {
+    padding: 14px 18px;
+    border-right: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line-2);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .decisions .grid .item:nth-child(2n) { border-right: none; }
+  .decisions .grid .item:nth-last-child(-n+1) { border-bottom: none; }
+  .decisions .grid .item:nth-last-child(2):nth-child(odd) { border-bottom: none; }
+  .decisions .grid .item .q {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .decisions .grid .item .a {
+    font-size: 13.5px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .decisions .grid .item .a b { font-weight: 700; }
+  .decisions .grid .item .a .mono { color: var(--ink-2); font-size: 12px; }
+
+  /* Foundation band */
+  .foundation {
+    margin-bottom: 48px;
+  }
+  .foundation .fh {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .foundation .fh .ix {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.18em;
+  }
+  .foundation .fh h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .foundation .fh .hint {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .bp-vis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid var(--line-2);
+    background: var(--paper);
+    margin-bottom: 24px;
+  }
+  .bp-vis .col {
+    padding: 18px 20px;
+    border-right: 1px solid var(--line-2);
+    position: relative;
+  }
+  .bp-vis .col:last-child { border-right: none; }
+  .bp-vis .col .glyph {
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 64px;
+  }
+  .bp-vis .col .glyph .bar {
+    background: var(--ink);
+    width: 18px;
+    border: 1px solid var(--ink);
+  }
+  .bp-vis .col .glyph .bar.empty {
+    background: transparent;
+  }
+  .bp-vis .col .label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .bp-vis .col .range {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+  .bp-vis .col .rule {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+  .bp-vis .col .rule b { color: var(--ink); font-weight: 600; }
+  .bp-vis .col .tag {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-3);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .bp-vis .col.primary .tag { color: var(--accent); }
+
+  .tokens-add {
+    border: 1px solid var(--line-2);
+    background: var(--paper);
+    padding: 16px 20px 18px;
+    margin-bottom: 24px;
+  }
+  .tokens-add .h {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .tokens-add pre {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--ink);
+    white-space: pre;
+    overflow-x: auto;
+    background: var(--paper-hi);
+    border-left: 3px solid var(--ink);
+    padding: 12px 16px;
+  }
+  .tokens-add pre .c { color: var(--ink-3); font-style: italic; }
+  .tokens-add pre .k { color: var(--accent); }
+
+  /* Section header */
+  section.cat { margin-bottom: 48px; }
+  .cat-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .cat-head .ix {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.18em;
+  }
+  .cat-head h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .cat-head .placement {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .cat-head .placement b { color: var(--ink-2); font-weight: 500; }
+  .cat-head .count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+    margin-left: auto;
+  }
+
+  /* Item grid */
+  ul.items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border: 1px solid var(--line-2);
+    background: var(--paper);
+  }
+  ul.items li {
+    padding: 16px 18px 18px;
+    border-right: 1px solid var(--line-3);
+    border-bottom: 1px solid var(--line-3);
+    background: var(--paper);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  ul.items li:nth-child(2n) { border-right: none; }
+  ul.items li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--p0);
+  }
+  ul.items li.p1::before { background: var(--p1); }
+  ul.items li.p2::before { background: var(--p2); }
+  .row1 { display: flex; align-items: center; gap: 8px; }
+  .pri {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+    line-height: 1.3;
+  }
+  .pri.p0 { color: var(--p0); }
+  .pri.p1 { color: var(--p1); }
+  .pri.p2 { color: var(--p2); }
+  .title { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .kr-en {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .desc {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .desc b { color: var(--ink); font-weight: 600; }
+  .tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+    padding: 2px 6px;
+    background: var(--paper-2);
+    border: 1px solid var(--line-3);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    margin-bottom: 28px;
+  }
+  .legend .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend .swatch .dot {
+    width: 12px;
+    height: 12px;
+    background: var(--p0);
+    display: inline-block;
+  }
+  .legend .swatch.p1 .dot { background: var(--p1); }
+  .legend .swatch.p2 .dot { background: var(--p2); }
+  .legend .sep { color: var(--ink-4); }
+
+  /* Summary band */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--ink);
+    margin-bottom: 48px;
+    background: var(--paper);
+  }
+  .summary .cell {
+    padding: 18px 22px;
+    border-right: 1px solid var(--line-2);
+  }
+  .summary .cell:last-child { border-right: none; }
+  .summary .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+  .summary .num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .summary .num .unit { font-size: 13px; color: var(--ink-3); font-weight: 400; margin-left: 6px; }
+  .summary .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-3);
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+  .summary .cell.p0c .num { color: var(--p0); }
+  .summary .cell.p1c .num { color: var(--p1); }
+  .summary .cell.p2c .num { color: var(--p2); }
+
+  /* Note */
+  .note {
+    margin-top: 56px;
+    padding: 22px 24px;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper-hi);
+  }
+  .note .nh {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+  }
+  .note p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .note p:last-child { margin-bottom: 0; }
+  .note b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <header class="top">
+    <div class="meta"><strong>GNS</strong> · RESPONSIVE GAP ANALYSIS</div>
+    <div class="meta">DOC v0.1 · <span style="color: var(--accent);">신규 갭</span></div>
+    <div class="spacer"></div>
+    <div class="meta">SOURCE · GNS All Screens.html</div>
+    <div class="meta">2026-05-26</div>
+  </header>
+
+  <h1 class="doctitle">
+    데스크탑은 끝났다. <span class="dim">이제 좁아진다.</span>
+  </h1>
+  <p class="lede">
+    GNS 는 <strong>반응형 웹</strong>으로 전환됩니다. 데스크탑 전용 가정으로 만든 90+ 아트보드가 모바일·태블릿에선 안 맞는 자리가 많아요. 이 문서는 그 갭을 <strong>4개 카테고리 · 27개 항목</strong>으로 정리한 새 라운드의 시작이에요. 디자인 시스템 결정(아래)을 먼저 못 박고, 그 다음 화면별 모바일 변형을 진행합니다.
+  </p>
+
+  <!-- ── Decisions ── -->
+  <div class="decisions">
+    <div class="dh">
+      <span>결정 사항</span>
+      <span class="badge">CONFIRMED</span>
+      <span style="margin-left:auto; color: var(--ink-3);">2026-05-26 확정</span>
+    </div>
+    <div class="grid">
+      <div class="item">
+        <div class="q">01 · 브레이크포인트</div>
+        <div class="a"><b>3-tier</b> · <span class="mono">mobile 320–767 · tablet 768–1279 · desktop 1280+</span></div>
+      </div>
+      <div class="item">
+        <div class="q">02 · 모바일 스코프</div>
+        <div class="a">풀스코프 — <b>모든 핵심 기능 사용 가능</b> (방 만들기 · 입장 · 채팅 · 신고)</div>
+      </div>
+      <div class="item">
+        <div class="q">03 · Ops Console</div>
+        <div class="a">데스크탑 전용 유지. <span class="mono">apps/ops</span> 는 반응형 작업 대상 아님</div>
+      </div>
+      <div class="item">
+        <div class="q">04 · PWA · 홈 화면 설치</div>
+        <div class="a">M5 이후 검토. <b>v1 범위 밖</b></div>
+      </div>
+      <div class="item">
+        <div class="q">05 · Orientation</div>
+        <div class="a">세로(portrait)만. 가로 회전 시 "세로 권장" 토스트</div>
+      </div>
+      <div class="item">
+        <div class="q">06 · 디자인 방향</div>
+        <div class="a">데스크탑 정본 <b>유지 + 모바일 추가</b>. mobile-first 재설계 아님</div>
+      </div>
+      <div class="item" style="grid-column: 1 / span 2;">
+        <div class="q">07 · 터치 hit target</div>
+        <div class="a"><b>44px 최소</b> (Apple HIG 표준). 인터랙티브 요소 전부 적용. 디자인 시스템 컴포넌트의 size scale 모바일 변형 추가</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Summary ── -->
+  <div class="summary">
+    <div class="cell">
+      <div class="lbl">전체 갭</div>
+      <div class="num">27<span class="unit">items</span></div>
+      <div class="sub">4 카테고리</div>
+    </div>
+    <div class="cell p0c">
+      <div class="lbl">P0 — 런칭 필수</div>
+      <div class="num">14</div>
+      <div class="sub">모바일 사용자가 못 쓰는 핵심</div>
+    </div>
+    <div class="cell p1c">
+      <div class="lbl">P1 — 운영 안정</div>
+      <div class="num">9</div>
+      <div class="sub">모바일 UX 마감</div>
+    </div>
+    <div class="cell p2c">
+      <div class="lbl">P2 — 완성도</div>
+      <div class="num">4</div>
+      <div class="sub">선택적 polish</div>
+    </div>
+  </div>
+
+  <!-- ── Foundation · breakpoints ── -->
+  <section class="foundation">
+    <div class="fh">
+      <span class="ix">F</span>
+      <h2>FOUNDATION · 브레이크포인트 시스템</h2>
+      <span class="hint">먼저 정해야 모든 화면이 통일된다</span>
+    </div>
+
+    <div class="bp-vis">
+      <div class="col primary">
+        <span class="tag">PRIMARY · MOBILE</span>
+        <div class="glyph">
+          <div class="bar" style="height: 28px;"></div>
+        </div>
+        <div class="label">Mobile</div>
+        <div class="range">320–767px · sm</div>
+        <div class="rule">
+          <b>1-column</b> · 풀스크린 시트 · 햄버거 드로어 · 44px hit target · stack vertical · TopBar 56px
+        </div>
+      </div>
+      <div class="col">
+        <span class="tag">TABLET</span>
+        <div class="glyph">
+          <div class="bar" style="height: 28px;"></div>
+          <div class="bar empty" style="height: 28px;"></div>
+        </div>
+        <div class="label">Tablet</div>
+        <div class="range">768–1279px · md</div>
+        <div class="rule">
+          <b>2-column</b> 가능 · 데스크탑 사이드바 축소형 · 모바일 컴포넌트 그대로 + 여백 확장 · TopBar 64px
+        </div>
+      </div>
+      <div class="col">
+        <span class="tag">DESKTOP</span>
+        <div class="glyph">
+          <div class="bar" style="height: 28px;"></div>
+          <div class="bar empty" style="height: 28px;"></div>
+          <div class="bar empty" style="height: 28px;"></div>
+        </div>
+        <div class="label">Desktop</div>
+        <div class="range">1280px+ · lg</div>
+        <div class="rule">
+          <b>현 디자인 정본</b> · 3-column · 호버 인터랙션 · 사이드바 고정 · TopBar 72px
+        </div>
+      </div>
+    </div>
+
+    <div class="tokens-add">
+      <div class="h">새 토큰 — packages/tokens 추가</div>
+<pre><span class="c">// breakpoint scale (Tailwind 표준 sm/md/lg/xl 와 정렬)</span>
+<span class="k">"breakpoint"</span>: {
+  <span class="k">"sm"</span>:  <span class="k">"768px"</span>,    <span class="c">// tablet 시작</span>
+  <span class="k">"md"</span>:  <span class="k">"1024px"</span>,   <span class="c">// tablet 와이드</span>
+  <span class="k">"lg"</span>:  <span class="k">"1280px"</span>,   <span class="c">// desktop 시작 — 현 정본</span>
+  <span class="k">"xl"</span>:  <span class="k">"1536px"</span>     <span class="c">// 대형 모니터</span>
+}
+
+<span class="c">// 컨테이너 최대 폭</span>
+<span class="k">"container"</span>: {
+  <span class="k">"mobile"</span>:  <span class="k">"100%"</span>,        <span class="c">// padding 16px</span>
+  <span class="k">"tablet"</span>:  <span class="k">"720px"</span>,       <span class="c">// padding 24px</span>
+  <span class="k">"desktop"</span>: <span class="k">"1240px"</span>       <span class="c">// padding 40px (현재)</span>
+}
+
+<span class="c">// 터치 hit target 최소 (모든 인터랙티브 요소)</span>
+<span class="k">"hit"</span>: { <span class="k">"min"</span>: <span class="k">"44px"</span> }
+
+<span class="c">// fluid display type (모바일에서 자동 축소)</span>
+<span class="k">"display"</span>: {
+  <span class="k">"hero"</span>:  <span class="k">"clamp(36px, 5vw + 16px, 84px)"</span>,
+  <span class="k">"page"</span>:  <span class="k">"clamp(28px, 3vw + 12px, 56px)"</span>,
+  <span class="k">"section"</span>:<span class="k">"clamp(20px, 1.6vw + 12px, 28px)"</span>
+}
+
+<span class="c">// safe area (iOS notch · home indicator)</span>
+<span class="k">"safe"</span>: {
+  <span class="k">"top"</span>:    <span class="k">"env(safe-area-inset-top)"</span>,
+  <span class="k">"bottom"</span>: <span class="k">"env(safe-area-inset-bottom)"</span>
+}</pre>
+    </div>
+  </section>
+
+  <!-- ── Legend ── -->
+  <div class="legend">
+    <span>우선순위</span>
+    <span class="swatch"><span class="dot"></span>P0 · 런칭 필수 (모바일 사용자가 아예 못 씀)</span>
+    <span class="swatch p1"><span class="dot"></span>P1 · 운영 안정 (UX 마감)</span>
+    <span class="swatch p2"><span class="dot"></span>P2 · 완성도</span>
+    <span class="sep">·</span>
+    <span class="sep">[컴포넌트]</span>
+    <span class="sep">[레이아웃]</span>
+    <span class="sep">[엣지]</span>
+  </div>
+
+
+  <!-- ─── A. 컴포넌트 시스템 ─── -->
+  <section class="cat">
+    <div class="cat-head">
+      <span class="ix">A</span>
+      <h2>컴포넌트 시스템 확장</h2>
+      <span class="placement">→ <b>packages/ui</b> · 기존 9 primitive + 신규 4</span>
+      <span class="count">8 items</span>
+    </div>
+    <ul class="items">
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">Sheet (바텀시트) · 신규</span></div>
+        <div class="kr-en">Sheet · Bottom Drawer</div>
+        <div class="desc">모바일에서 Modal 의 디폴트 대체. <b>drag handle · snap points · scroll lock · backdrop tap close</b>. Modal API 와 거의 호환 (variant 추가 정도). 방 만들기 · 정보 수정 · 신고 등 거의 모든 다이얼로그가 모바일에서 이걸 씀.</div>
+        <div class="tags"><span class="tag">컴포넌트</span><span class="tag">필수</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">Drawer (좌/우 슬라이드) · 신규</span></div>
+        <div class="kr-en">Drawer · Side Navigation</div>
+        <div class="desc">모바일 햄버거 메뉴의 베이스. <b>좌측 슬라이드 350px · backdrop · Esc/swipe close · focus trap</b>. 알림 패널도 모바일에선 우측 Drawer 로.</div>
+        <div class="tags"><span class="tag">컴포넌트</span><span class="tag">필수</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">ActionSheet · 신규</span></div>
+        <div class="kr-en">ActionSheet · Mobile Context Menu</div>
+        <div class="desc">데스크탑 우클릭 / 호버 ⋯ 의 모바일 대체. 메시지 ⋯ · 멤버 ⋯ · 더보기 패턴. 풀폭 하단 시트 형태.</div>
+        <div class="tags"><span class="tag">컴포넌트</span></div>
+      </li>
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">SegmentedControl · 신규</span></div>
+        <div class="kr-en">Segmented Control · Tabs Mobile Variant</div>
+        <div class="desc">데스크탑 6개 가로 탭(프로필) 의 모바일 변형. 2~4개일 때 segmented, 5개+ 일 때 가로 스크롤 탭으로 자동.</div>
+        <div class="tags"><span class="tag">컴포넌트</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">Modal · sheet variant 추가</span></div>
+        <div class="kr-en">Modal · variant="sheet" on mobile</div>
+        <div class="desc">기존 Modal 에 모바일 자동 변환 모드. <code>variant="auto"</code> (모바일 시트 / 데스크탑 다이얼로그) 가 디폴트. 명시적으로 dialog 유지 가능 (짧은 확인 다이얼로그 등).</div>
+        <div class="tags"><span class="tag">컴포넌트</span><span class="tag">확장</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">Button · 모바일 size scale</span></div>
+        <div class="kr-en">Button · Mobile Hit Target</div>
+        <div class="desc">현재 32px sm / 36px md / 44px lg. 모바일에선 <b>40 / 44 / 52</b> 로 자동 확대. icon-only 는 모바일에서 항상 44×44.</div>
+        <div class="tags"><span class="tag">컴포넌트</span><span class="tag">확장</span></div>
+      </li>
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">Tabs · overflow scroll 모드</span></div>
+        <div class="kr-en">Tabs · Horizontal Scroll Variant</div>
+        <div class="desc">로비 필터 chip 처럼 가로로 넘치는 케이스. <b>좌우 fade · scroll snap · drag scroll</b>. 현재 Tabs 컴포넌트에 overflow prop 추가.</div>
+        <div class="tags"><span class="tag">컴포넌트</span><span class="tag">확장</span></div>
+      </li>
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">Input · iOS auto-zoom 방지</span></div>
+        <div class="kr-en">Input · 16px Font Floor</div>
+        <div class="desc">iOS Safari 는 input font-size 16px 미만이면 포커스 시 자동 zoom. 모바일에서 <b>font-size: 16px 강제</b>. (현재 13px) 시각적으로는 small 처럼 보이도록 padding 조정.</div>
+        <div class="tags"><span class="tag">컴포넌트</span><span class="tag">엣지</span></div>
+      </li>
+    </ul>
+  </section>
+
+
+  <!-- ─── B. 네비게이션 & 레이아웃 ─── -->
+  <section class="cat">
+    <div class="cat-head">
+      <span class="ix">B</span>
+      <h2>네비게이션 · 레이아웃</h2>
+      <span class="placement">→ <b>AppShell</b> · 로비 · 방 · 프로필의 reflow</span>
+      <span class="count">9 items</span>
+    </div>
+    <ul class="items">
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">모바일 TopBar + 햄버거</span></div>
+        <div class="kr-en">Mobile AppShell · TopBar + Drawer</div>
+        <div class="desc">데스크탑 TopBar (로고/검색/필터/알림/프로필) → 모바일 <b>56px 슬림 TopBar</b> (로고 · 알림 · 햄버거). 검색은 햄버거 안 또는 별도 검색 모드. <b>하단 탭바 없음</b> (채팅 입력과 충돌).</div>
+        <div class="tags"><span class="tag">레이아웃</span><span class="tag">필수</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">로비 — 그리드 reflow</span></div>
+        <div class="kr-en">Lobby · Card Grid Reflow</div>
+        <div class="desc">데스크탑 4~5 column → 태블릿 2 column → <b>모바일 1 column</b> (또는 좁은 2-up). 게임 cover 비율은 그대로 (3:4 → 모바일에서 16:9 로 더 납작). 카드 내부 정보 우선순위 재정렬.</div>
+        <div class="tags"><span class="tag">레이아웃</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">로비 필터 — 가로 스크롤 chip 또는 시트</span></div>
+        <div class="kr-en">Lobby Filters · Mobile</div>
+        <div class="desc">데스크탑 다중 필터 행 → 모바일은 두 가지 옵션. <b>(A)</b> 단순 게임 chip 가로 스크롤 + "더 보기" 버튼이 필터 시트 열기. <b>(B)</b> "필터" 버튼 하나로 전부 시트 안에. <b>제안: A</b> (단순 빈도 높음).</div>
+        <div class="tags"><span class="tag">레이아웃</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">방 화면 — 채팅 풀스크린 모드</span></div>
+        <div class="kr-en">Room · Mobile · Chat Full-Screen</div>
+        <div class="desc">데스크탑 3-column (멤버 / 채팅 / 게임정보) → 모바일은 <b>채팅이 풀스크린</b>. 상단 TopBar 에 방 제목 + 멤버 수 (탭하면 멤버 시트). 게임 정보는 ⋯ 메뉴 안.</div>
+        <div class="tags"><span class="tag">레이아웃</span><span class="tag">필수</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">방 — 멤버 / 게임정보 시트</span></div>
+        <div class="kr-en">Room · Members Sheet · Info Sheet</div>
+        <div class="desc">위 풀스크린 모드에서 호출되는 두 시트. <b>멤버 시트</b>(탭 트리거: TopBar 멤버 수) — 멤버 리스트 + 강퇴 ActionSheet. <b>게임정보 시트</b>(⋯ 메뉴) — 게임 / 방 설명 / 호스트 / 종료 시각.</div>
+        <div class="tags"><span class="tag">레이아웃</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">프로필 — 6 탭 reflow</span></div>
+        <div class="kr-en">Profile · 6 Tabs Mobile</div>
+        <div class="desc">데스크탑 가로 6 탭 → 모바일 <b>가로 스크롤 탭 (overflow Tabs)</b>. 또는 첫 4개 + "더보기" 시트. 빈 상태 화면은 그대로 (이미 충분히 좁다).</div>
+        <div class="tags"><span class="tag">레이아웃</span></div>
+      </li>
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">알림 패널 — 우측 Drawer</span></div>
+        <div class="kr-en">Notif Panel · Mobile Drawer</div>
+        <div class="desc">데스크탑 우상단 드롭다운 → 모바일 <b>우측 Drawer 풀높이</b>. TopBar 종 아이콘 탭이 트리거.</div>
+        <div class="tags"><span class="tag">레이아웃</span></div>
+      </li>
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">방 만들기 — 다단계 시트</span></div>
+        <div class="kr-en">Create Room · Multi-step Sheet</div>
+        <div class="desc">데스크탑 한 다이얼로그에서 다 입력 → 모바일은 <b>3 step 시트</b>. (1) 게임 검색/선택 (2) 제목 · 인원 (3) 설명 · 공개 여부. 각 step 진행률 인디케이터.</div>
+        <div class="tags"><span class="tag">레이아웃</span></div>
+      </li>
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">정책 페이지 — 모바일 리딩 모드</span></div>
+        <div class="kr-en">Legal Pages · Mobile Reading</div>
+        <div class="desc">긴 법무 텍스트 4종. 데스크탑 좌측 TOC + 우측 본문 → 모바일 <b>상단 jump menu (sticky) + 본문 풀폭</b>. font-size 16px + line-height 1.7 가독성 우선.</div>
+        <div class="tags"><span class="tag">레이아웃</span></div>
+      </li>
+    </ul>
+  </section>
+
+
+  <!-- ─── C. 인터랙션 · 입력 ─── -->
+  <section class="cat">
+    <div class="cat-head">
+      <span class="ix">C</span>
+      <h2>인터랙션 · 입력</h2>
+      <span class="placement">→ 호버 패턴의 모바일 대체 · 키보드 처리 · 제스처</span>
+      <span class="count">6 items</span>
+    </div>
+    <ul class="items">
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">메시지 액션 — ⋯ 버튼 항상 노출</span></div>
+        <div class="kr-en">Message Actions · Mobile</div>
+        <div class="desc">데스크탑은 메시지 호버 시 ⋯ 노출 → 모바일은 <b>항상 우측 작게 노출</b>. 탭하면 ActionSheet (신고 · 숨기기 · 복사). 호버 없는 환경의 핵심 보정.</div>
+        <div class="tags"><span class="tag">인터랙션</span><span class="tag">필수</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">방 카드 — 호버 효과 → 탭 ripple</span></div>
+        <div class="kr-en">Room Card · Tap State</div>
+        <div class="desc">데스크탑 호버 (테두리 강조 + shadow) → 모바일은 호버 X. <b>탭 직후 짧은 active state (0.12s 어두워짐)</b>. iOS tap-highlight 비활성화 후 자체 처리.</div>
+        <div class="tags"><span class="tag">인터랙션</span></div>
+      </li>
+      <li>
+        <div class="row1"><span class="pri p0">P0</span><span class="title">채팅 입력 — 키보드 처리</span></div>
+        <div class="kr-en">Chat Input · Keyboard Handling</div>
+        <div class="desc">모바일에서 키보드 올라올 때. <b>입력창은 키보드 위에 sticky</b>, 메시지 영역은 자동 스크롤 (최신 메시지 보이게). <code>visualViewport</code> API 사용. iOS Safari 의 viewport 버그 회피.</div>
+        <div class="tags"><span class="tag">엣지</span><span class="tag">필수</span></div>
+      </li>
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">Safe Area 처리 (iOS notch · 홈 인디케이터)</span></div>
+        <div class="kr-en">iOS Safe Area Insets</div>
+        <div class="desc">TopBar 상단 + 채팅 입력 하단에 <code>env(safe-area-inset-*)</code> 적용. 노치 디바이스에서 잘림 방지. CSS 토큰으로 이미 정의.</div>
+        <div class="tags"><span class="tag">엣지</span></div>
+      </li>
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">시트 swipe-down 닫기</span></div>
+        <div class="kr-en">Sheet · Swipe to Dismiss</div>
+        <div class="desc">바텀시트의 모바일 표준 제스처. drag handle 아래로 50% 이상 끌면 닫힘. 신고 / 방 만들기 등 폼이 있는 시트는 dirty 상태일 때 확인 다이얼로그.</div>
+        <div class="tags"><span class="tag">인터랙션</span></div>
+      </li>
+      <li class="p2">
+        <div class="row1"><span class="pri p2">P2</span><span class="title">햅틱 피드백</span></div>
+        <div class="kr-en">Haptic · Vibration API</div>
+        <div class="desc">강퇴 · 신고 제출 · 에러 토스트 등 중요 액션에서 짧은 vibrate. iOS 는 PWA 외엔 비표준 → Android 만 적용. 진짜 polish.</div>
+        <div class="tags"><span class="tag">인터랙션</span></div>
+      </li>
+    </ul>
+  </section>
+
+
+  <!-- ─── D. 신규 모바일 전용 화면 ─── -->
+  <section class="cat">
+    <div class="cat-head">
+      <span class="ix">D</span>
+      <h2>모바일 전용 신규 화면</h2>
+      <span class="placement">→ 데스크탑에는 없는, 모바일에만 필요한 것들</span>
+      <span class="count">4 items</span>
+    </div>
+    <ul class="items">
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">햄버거 메뉴 (Drawer 내용)</span></div>
+        <div class="kr-en">Mobile Menu · Drawer Content</div>
+        <div class="desc">햄버거 탭 시 좌측 슬라이드. <b>프로필 카드 · 로비 / 방 만들기 / 검색 / 공지 / 1:1 문의 / 정책 / 로그아웃</b>. 데스크탑 TopBar 와 프로필 메뉴의 합본.</div>
+        <div class="tags"><span class="tag">화면</span></div>
+      </li>
+      <li class="p1">
+        <div class="row1"><span class="pri p1">P1</span><span class="title">검색 모드 (풀스크린)</span></div>
+        <div class="kr-en">Mobile Search Mode</div>
+        <div class="desc">데스크탑 TopBar inline 검색 → 모바일 <b>전용 검색 화면</b>. 햄버거 또는 TopBar 돋보기에서 진입. 최근 검색어 · 인기 검색어 · 결과. 키보드 자동 포커스.</div>
+        <div class="tags"><span class="tag">화면</span></div>
+      </li>
+      <li class="p2">
+        <div class="row1"><span class="pri p2">P2</span><span class="title">가로 회전 시 안내</span></div>
+        <div class="kr-en">Landscape Notice</div>
+        <div class="desc">세로 전용 서비스. 가로로 회전하면 <b>중앙 토스트 + 회전 아이콘 + "세로 모드로 사용해 주세요"</b>. 차단은 아니고 안내만.</div>
+        <div class="tags"><span class="tag">엣지</span></div>
+      </li>
+      <li class="p2">
+        <div class="row1"><span class="pri p2">P2</span><span class="title">모바일 OAuth 콜백 화면</span></div>
+        <div class="kr-en">OAuth Callback · Mobile</div>
+        <div class="desc">기존 콜백 로딩은 데스크탑 풀스크린. 모바일에선 더 컴팩트한 레이아웃. 단순히 로고 + 스피너 + 한 문장. 안 만들면 데스크탑 레이아웃이 좁은 폭에서 부자연스러움.</div>
+        <div class="tags"><span class="tag">화면</span></div>
+      </li>
+    </ul>
+  </section>
+
+
+  <!-- ─── Closing ─── -->
+  <div class="note">
+    <div class="nh">다음 단계 · NEXT ACTIONS</div>
+    <p>
+      <b>1. 이 문서를 검토하고 27개 항목 우선순위 / 누락 확인.</b> 추가하거나 빼야 할 것이 있는지 봐 주세요.
+    </p>
+    <p>
+      <b>2. 검토 끝나면 다음 작업으로 진행:</b><br>
+      &nbsp;&nbsp;a. <b>GNS Design System.html</b> 에 브레이크포인트 / Sheet / Drawer / ActionSheet 패턴 추가<br>
+      &nbsp;&nbsp;b. <b>GNS All Screens.html</b> 의 핵심 화면 ~15개에 모바일 변형 아트보드 추가 (로비 · 방 · 프로필 · 모달 → 시트 변환)<br>
+      &nbsp;&nbsp;c. <b>GNS Handoff.html §7</b> 컴포넌트 명세에 모바일 상태 추가 + §9 "데스크탑 전용" → "반응형 웹" 수정<br>
+      &nbsp;&nbsp;d. <b>GNS Prototype.html</b> 의 viewport 반응형 동작 + 모바일 햄버거 인터랙션<br>
+      &nbsp;&nbsp;e. <b>design_handoff_gns/</b> 번들 갱신 (CLAUDE.md 의 "데스크탑 전용" 가정 제거, M0/M1 에 모바일 패턴 추가)
+    </p>
+    <p>
+      <b>참고 · 일정 영향</b><br>
+      M1 (UI primitives) 작업량 +30% 추정 (신규 컴포넌트 4개 추가). M3 (방 화면) 작업량 +40% 추정 (풀스크린 모드 + 시트 2종). M5 작업량은 거의 동일. 전체 +25~35%.
+    </p>
+  </div>
+
+</div>
+
+</body>
+</html>
